@@ -131,6 +131,7 @@
     const rest = c.restaurant || {};
     const itemsHtml = c.items.map((it) => `
       <div class="cart-item">
+        <img class="food-thumb" src="${escapeHtml(it.image_url || rest.image_url || "/static/images/north_indian.jpg")}" alt="${escapeHtml(it.name)}" />
         <div class="cart-item-info">
           <div class="cart-item-name">${escapeHtml(it.name)}</div>
           <div class="cart-item-meta">₹${it.unit_price} · spice ${it.spice_level}/5 · ${escapeHtml(it.veg_type)}</div>
@@ -147,9 +148,15 @@
       ? `<div class="hv-alert">⚠️ Total exceeds ₹${c.high_value_threshold}. Explicit re-confirmation required before ordering.</div>`
       : "";
 
+    const heroImg = rest.image_url || (c.items[0] && c.items[0].image_url) || "/static/images/north_indian.jpg";
     box.innerHTML = `
-      <div class="cart-rest">${escapeHtml(rest.name || "Restaurant")}</div>
-      <div class="cart-eta">ETA ~${c.eta_minutes} min · ${escapeHtml(c.delivery_address)}</div>
+      <div class="cart-hero">
+        <img src="${escapeHtml(heroImg)}" alt="${escapeHtml(rest.name || "Restaurant")}" />
+        <div class="cart-hero-overlay">
+          <div class="cart-rest">${escapeHtml(rest.name || "Restaurant")}</div>
+          <div class="cart-eta">ETA ~${c.eta_minutes} min · ${escapeHtml(c.delivery_address)}</div>
+        </div>
+      </div>
       ${itemsHtml}
       <div class="cart-bill">
         <div class="bill-row"><span>Subtotal</span><span>₹${c.subtotal}</span></div>
@@ -187,11 +194,15 @@
     }
     box.innerHTML = orders.slice(0, 6).map((o) => {
       const cls = o.status === "CANCELLED" ? "pill-red" : o.status === "DELIVERED" ? "pill-green" : "pill-amber";
+      const thumb = o.image_url || ((o.items && o.items[0] && o.items[0].image_url) || "/static/images/biryani.jpg");
       return `
         <div class="order-row" data-oid="${o.order_id}">
-          <div>
-            <strong>${escapeHtml(o.order_id)}</strong><br/>
-            <span class="muted">${escapeHtml(o.restaurant_name)} · ₹${o.total}</span>
+          <div class="order-row-left">
+            <img class="food-thumb-sm" src="${escapeHtml(thumb)}" alt="${escapeHtml(o.restaurant_name)}" />
+            <div>
+              <strong>${escapeHtml(o.order_id)}</strong><br/>
+              <span class="muted">${escapeHtml(o.restaurant_name)} · ₹${o.total}</span>
+            </div>
           </div>
           <span class="pill ${cls}">${escapeHtml(o.status)}</span>
         </div>
@@ -260,13 +271,32 @@
   function buildPreviewCard(preview) {
     const div = document.createElement("div");
     const hv = Boolean(preview.requires_high_value_confirm);
+    const rest = preview.restaurant || {};
+    const items = preview.items || [];
+    const heroThumb = rest.image_url || (items[0] && items[0].image_url) || "/static/images/north_indian.jpg";
+    const itemsRows = items.map((it) => `
+      <div class="preview-item-row">
+        <img class="food-thumb-sm" src="${escapeHtml(it.image_url || heroThumb)}" alt="${escapeHtml(it.name)}" />
+        <div class="preview-item-info">
+          <strong>${it.quantity}× ${escapeHtml(it.name)}</strong><br/>
+          <span class="muted">spice ${it.spice_level}/5 · ${escapeHtml(it.veg_type)}</span>
+        </div>
+        <strong>₹${it.line_total}</strong>
+      </div>
+    `).join("");
     div.className = `preview-card ${hv ? "high-value" : ""}`;
     div.innerHTML = `
-      <div class="preview-card-head">
-        <span>Preview · ${escapeHtml((preview.restaurant || {}).name || "")}</span>
-        <span>₹${preview.total}</span>
+      <div class="preview-hero">
+        <img class="food-thumb" src="${escapeHtml(heroThumb)}" alt="${escapeHtml(rest.name || "Order")}" />
+        <div style="flex:1">
+          <div class="preview-card-head" style="margin-bottom:2px">
+            <span>Preview · ${escapeHtml(rest.name || "")}</span>
+            <span>₹${preview.total}</span>
+          </div>
+          <div class="muted small">ETA ~${preview.eta_minutes} min · <code>${escapeHtml(preview.confirmation_id)}</code></div>
+        </div>
       </div>
-      <div class="muted">Confirmation ID: <code>${escapeHtml(preview.confirmation_id)}</code> · ETA ~${preview.eta_minutes} min</div>
+      ${itemsRows ? `<div class="preview-items">${itemsRows}</div>` : ""}
       <div class="muted">Deliver to: ${escapeHtml(preview.delivery_address)}</div>
       <div class="preview-actions">
         ${hv
@@ -295,10 +325,17 @@
     box.className = `live-order-box ${cancelled ? "cancelled" : ""}`;
     const latest = order.events && order.events.length ? order.events[order.events.length - 1].message : "";
     const canCancel = order.status === "PLACED" || order.status === "ACCEPTED";
+    const orderThumb = order.image_url || ((order.items && order.items[0] && order.items[0].image_url) || "/static/images/biryani.jpg");
     box.innerHTML = `
-      <div class="preview-card-head">
-        <span>Live Order ${escapeHtml(order.order_id)} · ${escapeHtml(order.restaurant_name || "")}</span>
-        <span class="pill ${cancelled ? "pill-red" : "pill-green"}">${escapeHtml(order.status)}</span>
+      <div class="preview-hero">
+        <img class="food-thumb" src="${escapeHtml(orderThumb)}" alt="${escapeHtml(order.restaurant_name || "Order")}" />
+        <div style="flex:1">
+          <div class="preview-card-head" style="margin-bottom:2px">
+            <span>Live Order ${escapeHtml(order.order_id)} · ${escapeHtml(order.restaurant_name || "")}</span>
+            <span class="pill ${cancelled ? "pill-red" : "pill-green"}">${escapeHtml(order.status)}</span>
+          </div>
+          <div class="muted small">₹${order.total} · ETA ~${order.eta_minutes} min</div>
+        </div>
       </div>
       <div class="status-steps">
         ${steps.map((s, i) => `<div class="status-step ${!cancelled && i < idx ? "done" : !cancelled && i === idx ? "active" : ""}">${s.replaceAll("_", " ")}</div>`).join("")}
@@ -483,6 +520,10 @@
 
   $("quick-prompts").querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => sendChat(chip.dataset.prompt));
+  });
+
+  document.querySelectorAll("#food-gallery .food-card").forEach((card) => {
+    card.addEventListener("click", () => sendChat(card.dataset.prompt));
   });
 
   $("btn-order-usual").addEventListener("click", () => sendChat("order my usual"));

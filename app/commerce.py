@@ -21,6 +21,7 @@ from app.config import (
     SIMULATOR_STEP_SECONDS,
 )
 from app.db import get_conn, row_to_dish, row_to_restaurant
+from app.food_images import get_dish_image, get_restaurant_image
 from app.guardrails import (
     check_dish_allowed,
     check_restaurant_open,
@@ -203,6 +204,7 @@ def _annotate_restaurant(rest: dict[str, Any], user: dict[str, Any], avg_prep: i
         "open_hours": rest["open_hours"],
         "is_open": rest["is_open"],
         "price_band": rest["price_band"],
+        "image_url": get_restaurant_image(rest["cuisine"]),
         "distance_km": dist_km,
         "travel_minutes": travel_min,
         "estimated_eta_minutes": avg_prep + travel_min,
@@ -315,6 +317,7 @@ def search_restaurants(
                 "veg_type": d["veg_type"],
                 "jain_friendly": d["jain_friendly"],
                 "allergens": d["allergens"],
+                "image_url": get_dish_image(d["name"], rest["cuisine"]),
             }
             for d in sorted(pool, key=lambda x: (-x["rating"], x["price"]))[:3]
         ]
@@ -394,6 +397,7 @@ def get_menu(
             "travel_minutes": travel_min,
             "safe_for_user": allowed,
             "blocked_reasons": violations,
+            "image_url": get_dish_image(d["name"], rest["cuisine"]),
         }
         if not allowed:
             filtered_out_count += 1
@@ -505,6 +509,7 @@ def _get_cart_snapshot(conn, user: dict[str, Any]) -> dict[str, Any]:
                 "prep_minutes": d["prep_minutes"],
                 "note": r["note"],
                 "safe_for_user": allowed,
+                "image_url": get_dish_image(d["name"], rest["cuisine"] if rest else None),
             }
         )
 
@@ -939,13 +944,14 @@ def _serialize_order(conn, row) -> dict[str, Any]:
             (row["id"],),
         ).fetchall()
     ]
+    items = json.loads(row["items_json"])
     return {
         "order_id": row["id"],
         "user_id": row["user_id"],
         "restaurant_id": row["restaurant_id"],
         "restaurant_name": row["restaurant_name"],
         "status": row["status"],
-        "items": json.loads(row["items_json"]),
+        "items": items,
         "subtotal": int(row["subtotal"]),
         "delivery_fee": int(row["delivery_fee"]),
         "taxes": int(row["taxes"]),
@@ -954,6 +960,11 @@ def _serialize_order(conn, row) -> dict[str, Any]:
         "delivery_address": row["delivery_address"],
         "delivery_note": row["delivery_note"],
         "cancel_reason": row["cancel_reason"],
+        "image_url": (
+            items[0].get("image_url")
+            if items and items[0].get("image_url")
+            else get_dish_image(items[0]["name"] if items else None)
+        ),
         "events": events,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
