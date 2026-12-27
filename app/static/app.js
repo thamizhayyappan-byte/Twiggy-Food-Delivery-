@@ -102,6 +102,7 @@
       </div>
       <div class="badge-row">${allergens}</div>
       <div class="muted small">📍 ${escapeHtml(u.address)}</div>
+      <div class="muted small">🧭 Approx coords: ${Number(u.lat).toFixed(4)}, ${Number(u.lng).toFixed(4)}</div>
     `;
     if (STATE.usual) {
       $("usual-text").textContent = `Welcome back! ${STATE.usual.prompt}`;
@@ -551,6 +552,7 @@
               <span class="pill pill-green">★ ${r.rating}</span>
             </div>
             <div class="rest-card-meta">${escapeHtml(r.cuisine)} · ~${r.estimated_eta_minutes} min · ${r.safe_dish_count} safe dishes</div>
+            <div class="rest-card-meta">📍 ~${r.distance_km} km away (${Number(r.lat).toFixed(3)}, ${Number(r.lng).toFixed(3)})</div>
             <div class="rest-card-actions">
               <button class="btn btn-sm btn-primary rest-order-btn" data-rid="${escapeHtml(r.id)}">Ask Genie to Order</button>
             </div>
