@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Twiggy + Genie — India's AI Food Delivery</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -461,6 +463,10 @@
                 <label class="field-lbl">Landmark / Delivery Instructions</label>
                 <input id="delLandmark" style="width:100%;" placeholder="Near Bus Stand / Temple" />
               </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" onclick="useMyGPS()" style="border-color:var(--accent);color:var(--accent);">📡 Use My Current GPS Location</button>
+                <span id="gpsStatus" style="font-size:0.78rem;color:var(--muted);"></span>
+              </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="nav-btn active" id="tagHome" onclick="setAddrTag('Home')">🏠 Home</button>
                 <button type="button" class="nav-btn" id="tagWork" onclick="setAddrTag('Work')">💼 Work</button>
@@ -485,6 +491,14 @@
           <div style="font-size:3rem;margin-bottom:6px;">🎉</div>
           <h1 style="color:var(--green);margin-bottom:6px;">Thank You for Ordering with Twiggy!</h1>
           <p id="tySubtitle" style="color:var(--text);font-size:1rem;"></p>
+          <div id="alertConfirmBox" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:inline-block;text-align:left;font-size:0.86rem;line-height:1.6;"></div>
+        </div>
+        <div class="panel" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <h3>🗺️ Live GPS Delivery Tracking Map</h3>
+            <span class="pill" id="mapEtaBadge" style="color:#22c55e;border-color:var(--green);">Live GPS Active</span>
+          </div>
+          <div id="deliveryMap" style="height:320px;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--border);"></div>
         </div>
         <div class="panel" id="liveTrackingPanel"></div>
         <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;">
@@ -629,6 +643,53 @@
     let LAST_DISH = null;
     let PENDING_ORDER = false;
     let ACTIVE_ORDER = null;
+    let USER_GPS = null;
+    let DELIVERY_MAP = null;
+    let RIDER_MARKER = null;
+    const CITY_COORDS = {
+      "Chennai":[13.0827,80.2707],"Coimbatore":[11.0168,76.9558],"Madurai":[9.9252,78.1198],
+      "Tiruchirappalli":[10.7905,78.7047],"Salem":[11.6643,78.1460],"Tirunelveli":[8.7139,77.7567],
+      "Erode":[11.3410,77.7172],"Vellore":[12.9165,79.1325],"Thoothukudi":[8.7642,78.1348],
+      "Thanjavur":[10.7870,79.1378],"Dindigul":[10.3673,77.9803],"Bengaluru":[12.9716,77.5946],
+      "Mumbai":[19.0760,72.8777],"New Delhi":[28.6139,77.2090],"Hyderabad":[17.3850,78.4867],
+      "Pune":[18.5204,73.8567],"Kolkata":[22.5726,88.3639],"Kochi":[9.9312,76.2673],
+      "Jaipur":[26.9124,75.7873],"Ahmedabad":[23.0225,72.5714],"Lucknow":[26.8467,80.9462]
+    };
+    function useMyGPS() {
+      const stEl = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) {
+        stEl.textContent = "GPS not supported in this browser.";
+        return;
+      }
+      stEl.textContent = "Detecting GPS location...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          USER_GPS = [pos.coords.latitude, pos.coords.longitude];
+          stEl.textContent = `✅ GPS locked: ${USER_GPS[0].toFixed(4)}, ${USER_GPS[1].toFixed(4)}`;
+          toast("GPS location captured!");
+        },
+        () => {
+          stEl.textContent = "GPS permission denied — using selected city center.";
+        }
+      );
+    }
+    function initLiveDeliveryMap(city, progressRatio) {
+      if (typeof L === "undefined") return;
+      const base = USER_GPS || CITY_COORDS[city] || [13.0827, 80.2707];
+      const hotelPos = [base[0] + 0.018, base[1] - 0.015];
+      const homePos = [base[0], base[1]];
+      if (DELIVERY_MAP) { DELIVERY_MAP.remove(); DELIVERY_MAP = null; }
+      DELIVERY_MAP = L.map("deliveryMap").setView([(hotelPos[0]+homePos[0])/2, (hotelPos[1]+homePos[1])/2], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(DELIVERY_MAP);
+      L.marker(hotelPos).addTo(DELIVERY_MAP).bindPopup("🍲 Restaurant / Hotel");
+      L.marker(homePos).addTo(DELIVERY_MAP).bindPopup("🏠 Your Delivery Location");
+      L.polyline([hotelPos, homePos], { color: "#fc8019", weight: 4, dashArray: "8,8" }).addTo(DELIVERY_MAP);
+      const rLat = hotelPos[0] + (homePos[0] - hotelPos[0]) * progressRatio;
+      const rLng = hotelPos[1] + (homePos[1] - hotelPos[1]) * progressRatio;
+      RIDER_MARKER = L.circleMarker([rLat, rLng], { radius: 10, color: "#15803d", fillColor: "#22c55e", fillOpacity: 1 }).addTo(DELIVERY_MAP).bindPopup("🛵 Delivery Partner").openPopup();
+    }
 
     function persist() {
       localStorage.setItem("twg_users_v3", JSON.stringify(USERS));
@@ -936,16 +997,31 @@
       ACTIVE_ORDER = order;
       CART = []; COUPON_DISCOUNT = 0;
       persist(); updateBadge();
+      const mail = (USER && USER.email) ? USER.email : "demo@twiggy.in";
+      const phone = DELIVERY.phone || (USER && USER.phone) || "+91 98765 43210";
       document.getElementById("deliveryFormWrap").style.display = "none";
       document.getElementById("thankYouWrap").style.display = "block";
       document.getElementById("tySubtitle").textContent = `Order ${oid} confirmed! Paying ₹${order.total} via ${order.payMethod}. Arriving in ~${order.eta} mins.`;
+      document.getElementById("alertConfirmBox").innerHTML =
+        `📧 <strong>Email Alert Sent:</strong> ${mail} (Order #${oid} receipt &amp; tracking link)<br/>` +
+        `📱 <strong>SMS / Mobile Alert Sent:</strong> ${phone} (Live rider updates enabled)`;
+      toast(`Alerts sent to ${mail} & ${phone}!`);
       renderLiveTracking();
+      setTimeout(() => initLiveDeliveryMap(DELIVERY.city, 0.05), 150);
       const steps = ["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
       let idx = 0;
       const iv = setInterval(() => {
         if (!ACTIVE_ORDER || ACTIVE_ORDER.id !== oid) return clearInterval(iv);
         ACTIVE_ORDER.status = steps[idx];
         persist(); renderLiveTracking();
+        const ratio = idx / (steps.length - 1);
+        const base = USER_GPS || CITY_COORDS[DELIVERY.city] || [13.0827, 80.2707];
+        const hotelPos = [base[0] + 0.018, base[1] - 0.015];
+        if (RIDER_MARKER) {
+          RIDER_MARKER.setLatLng([hotelPos[0] + (base[0] - hotelPos[0]) * ratio, hotelPos[1] + (base[1] - hotelPos[1]) * ratio]);
+        }
+        const badge = document.getElementById("mapEtaBadge");
+        if (badge) badge.textContent = idx === steps.length - 1 ? "Delivered! ✅" : `Live GPS: ${ACTIVE_ORDER.status}`;
         idx++;
         if (idx >= steps.length) clearInterval(iv);
       }, 3000);
