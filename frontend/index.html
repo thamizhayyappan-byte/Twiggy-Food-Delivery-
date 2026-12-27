@@ -6,73 +6,89 @@
   <title>Twiggy + Genie — India's AI Food Delivery</title>
   <style>
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0b0e14;
       --surface: #131823;
       --surface-2: #1c2433;
       --border: #2a3447;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #a3b3c9;
       --accent: #fc8019;
       --accent-2: #ff5200;
       --green: #1ba672;
       --red: #ef4444;
-      --blue: #3b82f6;
       --shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     :root[data-theme="light"] {
+      color-scheme: light;
       --bg: #f4f6f9;
       --surface: #ffffff;
       --surface-2: #f1f5f9;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #475569;
       --accent: #fc8019;
       --accent-2: #e23744;
-      --green: #1ba672;
+      --green: #15803d;
       --red: #dc2626;
-      --blue: #2563eb;
       --shadow: 0 8px 24px rgba(15,23,42,0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh;
-      transition: background 0.25s, color 0.25s;
+      transition: background 0.2s, color 0.2s;
     }
-    /* Navbar */
+
+    /* Fix dropdown option readability in ALL browsers */
+    select, option, optgroup {
+      background-color: var(--surface-2) !important;
+      color: var(--text) !important;
+    }
+    :root[data-theme="dark"] select option {
+      background-color: #1c2433 !important;
+      color: #f8fafc !important;
+    }
+    :root[data-theme="light"] select option {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap;
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; cursor: pointer; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; cursor: pointer; }
     .logo {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; color: #fff; font-size: 1.15rem;
+      display: grid; place-items: center; color: #fff; font-size: 1.1rem;
     }
     .loc-picker {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 4px 10px;
+      border-radius: 12px; padding: 4px 8px;
     }
     .loc-picker select {
-      border: none; background: transparent; padding: 4px 6px; font-size: 0.85rem; font-weight: 600;
+      border: none; padding: 5px 8px; font-size: 0.85rem; font-weight: 600;
+      max-width: 170px;
     }
-    nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     select, input, textarea, button {
       font-family: inherit; font-size: 0.9rem; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      padding: 8px 12px; outline: none;
+      padding: 9px 12px; outline: none;
     }
-    button { cursor: pointer; font-weight: 600; transition: all 0.15s; }
+    input::placeholder { color: var(--muted); opacity: 0.9; }
+    button { cursor: pointer; font-weight: 700; transition: opacity 0.15s, transform 0.1s; }
     button:hover { opacity: 0.92; }
     button.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff; border: none;
     }
-    button.nav-btn { background: transparent; border: 1px solid transparent; padding: 7px 12px; }
+    button.nav-btn { background: transparent; border: 1px solid transparent; padding: 7px 11px; font-size: 0.85rem; }
     button.nav-btn.active { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
     .badge {
       background: var(--accent-2); color: #fff; font-size: 0.72rem;
@@ -80,132 +96,142 @@
     }
     .pill {
       font-size: 0.76rem; padding: 4px 10px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-      white-space: nowrap;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      white-space: nowrap; font-weight: 600;
     }
+    .veg-dot { color: #22c55e; font-weight: 800; }
+    .nonveg-dot { color: #ef4444; font-weight: 800; }
+    .jain-dot { color: #f59e0b; font-weight: 800; }
+
     .container { max-width: 1380px; margin: 0 auto; padding: 20px; }
     .page { display: none; }
     .page.active { display: block; }
 
-    /* Hero Banner */
+    /* Step Flow Indicator */
+    .flow-bar {
+      display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .flow-step {
+      flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 700; color: var(--muted); text-align: center;
+      cursor: pointer;
+    }
+    .flow-step.active { border-color: var(--accent); color: var(--accent); background: rgba(252,128,25,0.12); }
+    .flow-step.done { border-color: var(--green); color: var(--green); }
+
+    /* Hero */
     .hero {
-      border-radius: 20px; padding: 28px 32px; margin-bottom: 22px;
-      background: linear-gradient(120deg, rgba(252,128,25,0.92), rgba(226,55,68,0.88)),
+      border-radius: 20px; padding: 26px 28px; margin-bottom: 20px;
+      background: linear-gradient(120deg, rgba(194,65,12,0.93), rgba(185,28,28,0.88)),
                   url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1400&q=80') center/cover;
-      color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+      color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
       box-shadow: var(--shadow);
     }
-    .hero h1 { font-size: 1.9rem; font-weight: 900; margin-bottom: 6px; }
-    .hero p { font-size: 0.96rem; opacity: 0.95; max-width: 560px; }
-    .search-bar {
-      display: flex; gap: 8px; margin-top: 14px; max-width: 520px;
-    }
-    .search-bar input { flex: 1; background: #fff; color: #0f172a; border: none; }
+    .hero h1 { font-size: 1.85rem; font-weight: 900; margin-bottom: 6px; color: #fff; }
+    .hero p { font-size: 0.96rem; color: #fff; opacity: 0.96; max-width: 560px; }
+    .search-bar { display: flex; gap: 8px; margin-top: 14px; max-width: 520px; }
+    .search-bar input { flex: 1; background: #fff !important; color: #0f172a !important; border: none; }
 
     /* Cuisine Carousel */
-    .cuisine-strip {
-      display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 16px; margin-bottom: 10px;
-    }
-    .cuisine-item {
-      min-width: 92px; text-align: center; cursor: pointer; transition: transform 0.15s;
-    }
-    .cuisine-item:hover { transform: translateY(-3px); }
+    .cuisine-strip { display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 14px; }
+    .cuisine-item { min-width: 90px; text-align: center; cursor: pointer; }
     .cuisine-item img {
-      width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+      width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--border); box-shadow: var(--shadow);
     }
     .cuisine-item.selected img { border-color: var(--accent); transform: scale(1.06); }
-    .cuisine-item span { display: block; font-size: 0.8rem; font-weight: 600; margin-top: 6px; }
+    .cuisine-item span { display: block; font-size: 0.8rem; font-weight: 700; margin-top: 5px; color: var(--text); }
 
-    /* Restaurant Grid */
-    .section-head {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin: 14px 0;
-    }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px;
-    }
+    /* Hotel Cards */
+    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; cursor: pointer; transition: transform 0.16s, border-color 0.16s;
       box-shadow: var(--shadow); display: flex; flex-direction: column;
     }
     .card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .card-img-wrap { position: relative; height: 165px; overflow: hidden; }
+    .card-img-wrap { position: relative; height: 162px; overflow: hidden; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .offer-tag {
       position: absolute; bottom: 8px; left: 8px;
-      background: rgba(0,0,0,0.78); color: #fff; font-weight: 800; font-size: 0.78rem;
-      padding: 4px 9px; border-radius: 8px; backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.82); color: #fff; font-weight: 800; font-size: 0.76rem;
+      padding: 4px 8px; border-radius: 8px;
     }
     .rating-pill {
       position: absolute; top: 8px; right: 8px;
-      background: var(--green); color: #fff; font-weight: 800; font-size: 0.78rem;
+      background: #15803d; color: #fff; font-weight: 800; font-size: 0.76rem;
+      padding: 3px 8px; border-radius: 8px;
+    }
+    .type-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15,23,42,0.88); color: #fff; font-weight: 700; font-size: 0.72rem;
       padding: 3px 8px; border-radius: 8px;
     }
     .card-body { padding: 13px; display: flex; flex-direction: column; gap: 5px; }
-    .card-title { font-weight: 800; font-size: 1.02rem; }
+    .card-title { font-weight: 800; font-size: 1rem; color: var(--text); }
     .card-meta { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    /* Two-column Cards for Pages */
+    /* Page Panels */
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
     }
-    .two-col { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
     @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
 
-    /* Login Page */
+    /* Page 1: Auth */
     .auth-wrap {
-      max-width: 920px; margin: 28px auto; display: grid; grid-template-columns: 1fr 1.1fr;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 940px; margin: 24px auto; display: grid; grid-template-columns: 1fr 1.15fr;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
       overflow: hidden; box-shadow: var(--shadow);
     }
-    @media (max-width: 800px) { .auth-wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .auth-wrap { grid-template-columns: 1fr; } }
     .auth-banner {
-      background: linear-gradient(155deg, rgba(252,128,25,0.9), rgba(226,55,68,0.88)),
+      background: linear-gradient(155deg, rgba(194,65,12,0.92), rgba(185,28,28,0.88)),
                   url('https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80') center/cover;
       color: #fff; padding: 36px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
     }
     .auth-form-side { padding: 32px; }
 
-    /* Cart / Checkout rows */
-    .cart-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-    }
+    /* Cart & Pay */
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .qty-box { display: flex; align-items: center; gap: 8px; }
-    .qty-box button { padding: 4px 10px; font-weight: 800; }
+    .qty-box button { padding: 4px 10px; }
     .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; }
-    .summary-row.total { font-size: 1.12rem; font-weight: 800; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px; }
-
-    /* Payment Options */
+    .summary-row.total { font-size: 1.15rem; font-weight: 800; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px; }
     .pay-option {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px; border: 1px solid var(--border); border-radius: 12px;
-      cursor: pointer; margin-bottom: 10px; background: var(--surface-2);
+      padding: 13px; border: 1px solid var(--border); border-radius: 12px;
+      cursor: pointer; margin-bottom: 9px; background: var(--surface-2);
     }
-    .pay-option.selected { border-color: var(--accent); background: rgba(252,128,25,0.1); }
+    .pay-option.selected { border-color: var(--accent); background: rgba(252,128,25,0.14); }
 
-    /* Stepper */
-    .stepper { display: flex; justify-content: space-between; margin: 22px 0; gap: 8px; flex-wrap: wrap; }
+    /* Tracking / Thank You */
+    .thank-you-box {
+      text-align: center; padding: 28px 20px; border-radius: 18px;
+      background: rgba(27,166,114,0.12); border: 1px solid var(--green);
+      margin-bottom: 18px;
+    }
+    .stepper { display: flex; justify-content: space-between; margin: 20px 0; gap: 8px; flex-wrap: wrap; }
     .step-node {
-      flex: 1; min-width: 100px; text-align: center; padding: 12px 8px;
+      flex: 1; min-width: 100px; text-align: center; padding: 11px 8px;
       border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
-      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+      font-size: 0.78rem; font-weight: 700; color: var(--muted);
     }
-    .step-node.done { background: rgba(27,166,114,0.16); border-color: var(--green); color: var(--green); }
-    .step-node.active { background: rgba(252,128,25,0.18); border-color: var(--accent); color: var(--accent); }
+    .step-node.done { background: rgba(27,166,114,0.18); border-color: var(--green); color: #22c55e; }
+    .step-node.active { background: rgba(252,128,25,0.2); border-color: var(--accent); color: var(--accent); }
 
-    /* Floating Genie Chat Drawer */
+    /* Floating Genie AI */
     .genie-fab {
-      position: fixed; bottom: 22px; right: 22px; z-index: 45;
-      border-radius: 999px; padding: 14px 20px; font-size: 0.95rem;
+      position: fixed; bottom: 20px; right: 20px; z-index: 45;
+      border-radius: 999px; padding: 13px 19px; font-size: 0.92rem;
       box-shadow: 0 10px 28px rgba(252,128,25,0.45);
     }
     .genie-drawer {
-      position: fixed; bottom: 82px; right: 22px; z-index: 46;
-      width: 390px; max-width: calc(100vw - 32px); height: 500px;
+      position: fixed; bottom: 78px; right: 20px; z-index: 46;
+      width: 380px; max-width: calc(100vw - 32px); height: 480px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; box-shadow: var(--shadow);
       display: none; flex-direction: column; overflow: hidden;
@@ -214,111 +240,85 @@
     .chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 88%; padding: 9px 13px; border-radius: 13px; font-size: 0.88rem; line-height: 1.45; }
     .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
-    .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
-    .trace { margin-top: 6px; font-size: 0.72rem; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: rgba(252,128,25,0.1); }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      display: none; place-items: center; z-index: 60; padding: 20px;
-    }
+    .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .trace { margin-top: 6px; font-size: 0.72rem; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: rgba(252,128,25,0.12); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; place-items: center; z-index: 60; padding: 18px; }
     .modal-bg.open { display: grid; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; max-width: 700px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 22px;
-    }
-    .dish-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 22px; }
+    .dish-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .dish-row img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      background: var(--green); color: #fff; padding: 10px 18px; border-radius: 999px;
+      background: #15803d; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-weight: 700; font-size: 0.88rem; z-index: 80; display: none; box-shadow: var(--shadow);
     }
+    label.field-lbl { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand" onclick="showPage('home')">
+  <header id="appHeader">
+    <div class="brand" onclick="goPage('home')">
       <span class="logo">🍲</span>
       <span>Twiggy <span style="color:var(--accent)">+ Genie</span></span>
     </div>
 
-    <div class="loc-picker">
+    <div class="loc-picker" id="locPicker">
       <span>📍</span>
       <select id="stateSelect" onchange="onStateChange()"></select>
-      <span>/</span>
+      <span style="color:var(--muted)">/</span>
       <select id="citySelect" onchange="onCityChange()"></select>
     </div>
 
     <nav>
-      <button class="nav-btn active" id="nav-home" onclick="showPage('home')">Home</button>
-      <button class="nav-btn" id="nav-cart" onclick="showPage('cart')">🛒 Cart <span class="badge" id="cartBadge">0</span></button>
-      <button class="nav-btn" id="nav-delivery" onclick="showPage('delivery')">🚚 Delivery</button>
-      <button class="nav-btn" id="nav-payment" onclick="showPage('payment')">💳 Payment</button>
-      <button class="nav-btn" id="nav-orders" onclick="showPage('orders')">📦 Orders</button>
-      <button class="nav-btn" id="nav-login" onclick="showPage('login')">Sign In</button>
+      <button class="nav-btn active" id="nav-login" onclick="goPage('login')">1. Login</button>
+      <button class="nav-btn" id="nav-home" onclick="goPage('home')">2. Home</button>
+      <button class="nav-btn" id="nav-cartpay" onclick="goPage('cartpay')">3. Cart &amp; Pay <span class="badge" id="cartBadge">0</span></button>
+      <button class="nav-btn" id="nav-delivery" onclick="goPage('delivery')">4. Delivery</button>
       <button onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- ==================== 1. HOME / DASHBOARD PAGE ==================== -->
-    <section class="page active" id="page-home">
-      <div class="hero">
-        <div>
-          <h1>Order food across All India 🇮🇳</h1>
-          <p>Discover top hotels &amp; restaurants in every state and city — with diet &amp; allergen guardrails powered by Genie AI.</p>
-          <div class="search-bar">
-            <input id="searchInput" placeholder="Search biryani, dosa, hotel name, cuisine..." oninput="renderRestaurants()" />
-            <button class="primary" onclick="renderRestaurants()">Search</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <select id="dietSelect" onchange="updateDiet()" style="background:rgba(0,0,0,0.35);color:#fff;border-color:rgba(255,255,255,0.4);">
-            <option value="veg">🟢 Veg Only</option>
-            <option value="jain">🟡 Jain Friendly</option>
-            <option value="eggetarian">🟠 Eggetarian</option>
-            <option value="nonveg">🔴 All (Non-Veg)</option>
-          </select>
-          <span class="pill" id="allergenPill" style="background:rgba(0,0,0,0.35);color:#fff;border-color:rgba(255,255,255,0.4);">No Peanuts</span>
-        </div>
-      </div>
+    <!-- Step Progress Bar -->
+    <div class="flow-bar">
+      <div class="flow-step active" id="step-login" onclick="goPage('login')">1. Create Account / Login</div>
+      <div class="flow-step" id="step-home" onclick="goPage('home')">2. Home (Hotels &amp; Food)</div>
+      <div class="flow-step" id="step-cartpay" onclick="goPage('cartpay')">3. Cart &amp; Payment</div>
+      <div class="flow-step" id="step-delivery" onclick="goPage('delivery')">4. Delivery &amp; Thank You</div>
+    </div>
 
-      <div class="cuisine-strip" id="cuisineStrip"></div>
-
-      <div class="section-head">
-        <h2 id="restHeading">Top Hotels &amp; Restaurants</h2>
-        <span class="pill" id="restCount">0 restaurants</span>
-      </div>
-      <div class="grid" id="restaurantGrid"></div>
-    </section>
-
-    <!-- ==================== 2. LOGIN / SIGN UP PAGE ==================== -->
-    <section class="page" id="page-login">
+    <!-- ==================== PAGE 1: CREATE ACCOUNT / LOGIN ==================== -->
+    <section class="page active" id="page-login">
       <div class="auth-wrap">
         <div class="auth-banner">
-          <div class="logo" style="width:48px;height:48px;font-size:1.5rem;">🍲</div>
-          <h1 style="font-size:2rem;font-weight:900;">Welcome to Twiggy</h1>
-          <p>Sign in to save your delivery addresses across India, diet preferences, allergen alerts, and track live orders.</p>
+          <div class="logo" style="width:50px;height:50px;font-size:1.55rem;">🍲</div>
+          <h1 style="font-size:2rem;font-weight:900;">Twiggy + Genie</h1>
+          <p style="font-size:0.98rem;">India's AI-powered food delivery app. Order Veg, Non-Veg &amp; Jain food across all 28 States &amp; 8 Union Territories.</p>
         </div>
         <div class="auth-form-side">
-          <div style="display:flex;gap:8px;margin-bottom:18px;">
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
             <button id="tabLogin" class="primary" style="flex:1;" onclick="switchAuthTab('login')">Sign In</button>
             <button id="tabSignup" style="flex:1;" onclick="switchAuthTab('signup')">Create Account</button>
           </div>
-          <div id="authErr" style="color:var(--red);font-size:0.85rem;margin-bottom:10px;display:none;"></div>
+          <div id="authErr" style="color:var(--red);font-size:0.85rem;margin-bottom:10px;display:none;font-weight:600;"></div>
 
           <form id="loginForm" onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <input id="loginEmail" type="email" placeholder="Email address" required />
-            <input id="loginPass" type="password" placeholder="Password" required />
-            <button type="submit" class="primary" style="padding:11px;">Sign In</button>
-            <button type="button" onclick="useDemoLogin()">Quick Fill Demo Account (demo@twiggy.in)</button>
+            <div>
+              <label class="field-lbl">Email Address</label>
+              <input id="loginEmail" type="email" placeholder="demo@twiggy.in" style="width:100%;" required />
+            </div>
+            <div>
+              <label class="field-lbl">Password</label>
+              <input id="loginPass" type="password" placeholder="Enter password" style="width:100%;" required />
+            </div>
+            <button type="submit" class="primary" style="padding:12px;font-size:1rem;">Sign In &amp; Go to Home →</button>
+            <button type="button" onclick="useDemoLogin()">Quick Fill Demo Account (demo@twiggy.in / demo123)</button>
           </form>
 
           <form id="signupForm" onsubmit="doSignup(event)" style="display:none;flex-direction:column;gap:10px;">
             <input id="suName" placeholder="Full Name" required />
-            <input id="suEmail" type="email" placeholder="Email address" required />
+            <input id="suEmail" type="email" placeholder="Email Address" required />
             <input id="suPass" type="password" placeholder="Create Password" required />
             <input id="suPhone" placeholder="Mobile Number (+91)" required />
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -327,140 +327,180 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <select id="suDiet">
-                <option value="veg">Veg</option><option value="jain">Jain</option>
-                <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-Veg</option>
+                <option value="nonveg">All (Veg &amp; Non-Veg)</option>
+                <option value="veg">Pure Veg Only</option>
+                <option value="jain">Jain Friendly</option>
+                <option value="eggetarian">Eggetarian</option>
               </select>
               <input id="suBudget" type="number" placeholder="Budget ₹" value="500" />
             </div>
-            <input id="suAllergens" placeholder="Allergens (e.g. peanut, dairy)" value="peanut" />
-            <button type="submit" class="primary" style="padding:11px;">Create Account</button>
+            <input id="suAllergens" placeholder="Allergens (optional, e.g. peanut)" />
+            <button type="submit" class="primary" style="padding:12px;font-size:1rem;">Create Account &amp; Start Ordering →</button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. CART PAGE ==================== -->
-    <section class="page" id="page-cart">
-      <h2 style="margin-bottom:16px;">🛒 Your Cart</h2>
+    <!-- ==================== PAGE 2: HOME (ALL HOTELS, VEG & NON-VEG) ==================== -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <div>
+          <h1>Order Veg &amp; Non-Veg Across India 🇮🇳</h1>
+          <p>Top hotels &amp; restaurants in every state and city — with instant search, cuisine filters &amp; Genie AI guardrails.</p>
+          <div class="search-bar">
+            <input id="searchInput" placeholder="Search biryani, chicken, dosa, hotel name..." oninput="renderRestaurants()" />
+            <button class="primary" onclick="renderRestaurants()">Search</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="dietSelect" onchange="updateDiet()" style="font-weight:700;">
+            <option value="nonveg">🔴 All (Veg &amp; Non-Veg)</option>
+            <option value="veg">🟢 Pure Veg Only</option>
+            <option value="jain">🟡 Jain Friendly</option>
+            <option value="eggetarian">🟠 Eggetarian</option>
+          </select>
+          <span class="pill" id="allergenPill">No Allergens</span>
+          <button class="primary" onclick="goPage('cartpay')">Go to Cart &amp; Pay →</button>
+        </div>
+      </div>
+
+      <div class="cuisine-strip" id="cuisineStrip"></div>
+
+      <div class="section-head">
+        <h2 id="restHeading">Top Hotels &amp; Restaurants</h2>
+        <span class="pill" id="restCount">0 hotels</span>
+      </div>
+      <div class="grid" id="restaurantGrid"></div>
+    </section>
+
+    <!-- ==================== PAGE 3: CART & PAYMENT ==================== -->
+    <section class="page" id="page-cartpay">
+      <h2 style="margin-bottom:16px;">🛒 Cart &amp; Payment</h2>
       <div class="two-col">
-        <div class="panel" id="cartItemsPanel"></div>
         <div class="panel">
-          <h3 style="margin-bottom:12px;">Bill Details</h3>
-          <div style="display:flex;gap:8px;margin-bottom:14px;">
-            <input id="couponInput" placeholder="Coupon (TWIGGY50 or GENIE100)" style="flex:1;" />
+          <h3 style="margin-bottom:12px;">Your Selected Items</h3>
+          <div id="cartItemsPanel"></div>
+          <div style="display:flex;gap:8px;margin-top:16px;">
+            <input id="couponInput" placeholder="Coupon: TWIGGY50 or GENIE100" style="flex:1;" />
             <button onclick="applyCoupon()">Apply</button>
           </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:12px;">Bill Summary</h3>
           <div id="cartBillSummary"></div>
-          <button class="primary" style="width:100%;margin-top:14px;padding:12px;" onclick="showPage('delivery')">Proceed to Delivery →</button>
-        </div>
-      </div>
-    </section>
 
-    <!-- ==================== 4. DELIVERY PAGE ==================== -->
-    <section class="page" id="page-delivery">
-      <h2 style="margin-bottom:16px;">🚚 Delivery Details (All India)</h2>
-      <div class="two-col">
-        <div class="panel">
-          <form onsubmit="saveDeliveryAndNext(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">Recipient Name</label>
-                <input id="delName" style="width:100%;margin-top:4px;" required placeholder="Full Name" />
-              </div>
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">Phone Number</label>
-                <input id="delPhone" style="width:100%;margin-top:4px;" required placeholder="+91 98765 43210" />
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">State / UT</label>
-                <select id="delState" style="width:100%;margin-top:4px;" onchange="fillCities(this.value, 'delCity')"></select>
-              </div>
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">City / District</label>
-                <select id="delCity" style="width:100%;margin-top:4px;"></select>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">Flat / Street / Area</label>
-                <input id="delAddress" style="width:100%;margin-top:4px;" required placeholder="12th Main, Indiranagar" />
-              </div>
-              <div>
-                <label style="font-size:0.8rem;color:var(--muted);">Pincode</label>
-                <input id="delPin" style="width:100%;margin-top:4px;" required placeholder="560038" maxlength="6" />
-              </div>
-            </div>
-            <div>
-              <label style="font-size:0.8rem;color:var(--muted);">Landmark / Instructions</label>
-              <input id="delLandmark" style="width:100%;margin-top:4px;" placeholder="Near Metro Station, leave at door..." />
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" class="nav-btn active" id="tagHome" onclick="setAddrTag('Home')">🏠 Home</button>
-              <button type="button" class="nav-btn" id="tagWork" onclick="setAddrTag('Work')">💼 Work</button>
-              <button type="button" class="nav-btn" id="tagOther" onclick="setAddrTag('Other')">📍 Other</button>
-            </div>
-            <button type="submit" class="primary" style="padding:12px;margin-top:6px;">Continue to Payment →</button>
-          </form>
-        </div>
-        <div class="panel">
-          <h3 style="margin-bottom:10px;">Delivery Summary</h3>
-          <div id="deliverySummary"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. PAYMENT PAGE ==================== -->
-    <section class="page" id="page-payment">
-      <h2 style="margin-bottom:16px;">💳 Payment</h2>
-      <div class="two-col">
-        <div class="panel">
-          <h3 style="margin-bottom:12px;">Choose Payment Method</h3>
+          <h3 style="margin:18px 0 10px;">Choose Payment Method</h3>
           <div class="pay-option selected" id="pay-upi" onclick="selectPay('UPI')">
-            <div><strong>📱 UPI (GPay / PhonePe / Paytm)</strong><div style="font-size:0.8rem;color:var(--muted)">Instant &amp; zero extra fee</div></div>
-            <span class="pill">Recommended</span>
+            <div><strong>📱 UPI (GPay / PhonePe / Paytm)</strong><div style="font-size:0.78rem;color:var(--muted)">Instant &amp; zero extra fee</div></div>
+            <span class="pill">Fastest</span>
           </div>
-          <div id="upiBox" style="margin-bottom:12px;">
-            <input id="upiId" placeholder="yourname@upi" style="width:100%;" value="demo@okaxis" />
+          <div id="upiBox" style="margin-bottom:10px;">
+            <input id="upiId" placeholder="yourname@upi" value="demo@okaxis" style="width:100%;" />
           </div>
-
           <div class="pay-option" id="pay-card" onclick="selectPay('CARD')">
-            <div><strong>💳 Credit / Debit Card</strong><div style="font-size:0.8rem;color:var(--muted)">Visa, Mastercard, RuPay</div></div>
+            <div><strong>💳 Credit / Debit Card</strong><div style="font-size:0.78rem;color:var(--muted)">Visa, Mastercard, RuPay</div></div>
           </div>
           <div class="pay-option" id="pay-net" onclick="selectPay('NETBANKING')">
-            <div><strong>🏦 Net Banking</strong><div style="font-size:0.8rem;color:var(--muted)">SBI, HDFC, ICICI, Axis &amp; more</div></div>
+            <div><strong>🏦 Net Banking</strong><div style="font-size:0.78rem;color:var(--muted)">SBI, HDFC, ICICI, Axis</div></div>
           </div>
           <div class="pay-option" id="pay-cod" onclick="selectPay('COD')">
-            <div><strong>💵 Cash on Delivery</strong><div style="font-size:0.8rem;color:var(--muted)">Pay cash or QR at your doorstep</div></div>
+            <div><strong>💵 Cash on Delivery</strong><div style="font-size:0.78rem;color:var(--muted)">Pay at doorstep</div></div>
           </div>
 
-          <div id="highValueWarn" style="display:none;padding:12px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid var(--red);margin:12px 0;font-size:0.88rem;">
-            ⚠️ <strong>Guardrail:</strong> This order is above <strong>₹2,000</strong>. Check below to confirm:
+          <div id="highValueWarn" style="display:none;padding:12px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid var(--red);margin:10px 0;font-size:0.86rem;">
+            ⚠️ <strong>Guardrail:</strong> Order is above <strong>₹2,000</strong>.
             <label style="display:block;margin-top:6px;"><input type="checkbox" id="hvConfirm" /> I confirm this high-value order</label>
           </div>
 
-          <button class="primary" style="width:100%;padding:13px;font-size:1rem;margin-top:8px;" onclick="confirmAndPlaceOrder()">Place Order Now</button>
-        </div>
-        <div class="panel">
-          <h3 style="margin-bottom:10px;">Order &amp; Address Review</h3>
-          <div id="paymentSummary"></div>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button onclick="goPage('home')" style="flex:1;">← Add More Food</button>
+            <button class="primary" onclick="proceedToDelivery()" style="flex:1.6;padding:12px;">Proceed to Delivery →</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 6. ORDERS / LIVE TRACKING PAGE ==================== -->
-    <section class="page" id="page-orders">
-      <h2 style="margin-bottom:16px;">📦 Orders &amp; Live Tracking</h2>
-      <div id="activeOrderCard" class="panel" style="margin-bottom:20px;display:none;"></div>
-      <div class="panel">
-        <h3 style="margin-bottom:12px;">Past Orders</h3>
-        <div id="ordersList"></div>
+    <!-- ==================== PAGE 4: DELIVERY & THANK YOU ==================== -->
+    <section class="page" id="page-delivery">
+      <div id="deliveryFormWrap">
+        <h2 style="margin-bottom:16px;">🚚 Delivery Address &amp; Order Confirmation</h2>
+        <div class="two-col">
+          <div class="panel">
+            <form onsubmit="placeOrderFinal(event)" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label class="field-lbl">Recipient Name</label>
+                  <input id="delName" style="width:100%;" required />
+                </div>
+                <div>
+                  <label class="field-lbl">Mobile Number</label>
+                  <input id="delPhone" style="width:100%;" required placeholder="+91 98765 43210" />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label class="field-lbl">State / UT</label>
+                  <select id="delState" style="width:100%;" onchange="fillCities(this.value, 'delCity')"></select>
+                </div>
+                <div>
+                  <label class="field-lbl">City / Town</label>
+                  <select id="delCity" style="width:100%;"></select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+                <div>
+                  <label class="field-lbl">Door No / Street / Area</label>
+                  <input id="delAddress" style="width:100%;" required placeholder="12th Main, Anna Nagar" />
+                </div>
+                <div>
+                  <label class="field-lbl">Pincode</label>
+                  <input id="delPin" style="width:100%;" required placeholder="600040" maxlength="6" />
+                </div>
+              </div>
+              <div>
+                <label class="field-lbl">Landmark / Delivery Instructions</label>
+                <input id="delLandmark" style="width:100%;" placeholder="Near Bus Stand / Temple" />
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="nav-btn active" id="tagHome" onclick="setAddrTag('Home')">🏠 Home</button>
+                <button type="button" class="nav-btn" id="tagWork" onclick="setAddrTag('Work')">💼 Work</button>
+                <button type="button" class="nav-btn" id="tagOther" onclick="setAddrTag('Other')">📍 Other</button>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:8px;">
+                <button type="button" onclick="goPage('cartpay')" style="flex:1;">← Back to Cart &amp; Pay</button>
+                <button type="submit" class="primary" style="flex:1.8;padding:13px;font-size:1rem;">✅ Confirm Order &amp; Deliver</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <h3 style="margin-bottom:10px;">Order Summary</h3>
+            <div id="deliverySummary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thank You & Live Order Tracking View -->
+      <div id="thankYouWrap" style="display:none;">
+        <div class="thank-you-box">
+          <div style="font-size:3rem;margin-bottom:6px;">🎉</div>
+          <h1 style="color:var(--green);margin-bottom:6px;">Thank You for Ordering with Twiggy!</h1>
+          <p id="tySubtitle" style="color:var(--text);font-size:1rem;"></p>
+        </div>
+        <div class="panel" id="liveTrackingPanel"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;">
+          <button class="primary" onclick="orderMore()" style="padding:12px 22px;">🍽️ Order More Food</button>
+          <button onclick="showPastOrders()" style="padding:12px 22px;">📦 View Past Orders</button>
+        </div>
+        <div class="panel" id="pastOrdersPanel" style="margin-top:16px;display:none;">
+          <h3 style="margin-bottom:10px;">Past Orders</h3>
+          <div id="ordersList"></div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Restaurant Menu Modal -->
+  <!-- Hotel Menu Modal -->
   <div class="modal-bg" id="menuModal" onclick="if(event.target===this) closeMenu()">
     <div class="modal" id="menuContent"></div>
   </div>
@@ -473,12 +513,12 @@
       <button onclick="toggleGenie()" style="padding:3px 9px;">✕</button>
     </div>
     <div class="chat-box" id="chatBox">
-      <div class="msg bot">Hi! Tell me what you crave (e.g. <em>"spicy under ₹300 in 30 minutes, no peanuts"</em>) — I'll check diet &amp; allergen guardrails automatically!</div>
+      <div class="msg bot">Hi! Ask me for Veg or Non-Veg food under any budget (e.g. <em>"chicken biryani under ₹350"</em> or <em>"veg dosa under ₹200"</em>)!</div>
     </div>
     <div style="display:flex;gap:6px;padding:0 12px 8px;flex-wrap:wrap;">
-      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('order spicy under 300 in 30 mins')">🌶️ Spicy &lt;₹300</button>
-      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('make it two')">✌️ Make it two</button>
-      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('yes')">✅ Yes, order</button>
+      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('biryani under 350')">🍛 Biryani &lt;₹350</button>
+      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('veg dosa under 200')">🥞 Dosa &lt;₹200</button>
+      <button style="font-size:0.74rem;padding:4px 8px;" onclick="quickGenie('yes')">✅ Checkout</button>
     </div>
     <div style="display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--border);">
       <input id="genieInput" placeholder="Ask Genie..." style="flex:1;" onkeydown="if(event.key==='Enter') sendGenie()" />
@@ -489,44 +529,44 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Complete India States & UTs with major cities
+    // Comprehensive All-India States & UTs with major cities & towns
     const INDIA_LOCATIONS = {
-      "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Tirupati", "Nellore"],
-      "Arunachal Pradesh": ["Itanagar", "Naharlagun", "Tawang"],
-      "Assam": ["Guwahati", "Silchar", "Dibrugarh", "Jorhat"],
-      "Bihar": ["Patna", "Gaya", "Muzaffarpur", "Bhagalpur"],
-      "Chhattisgarh": ["Raipur", "Bhilai", "Bilaspur"],
-      "Goa": ["Panaji", "Margao", "Vasco da Gama", "Mapusa"],
-      "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Gandhinagar"],
-      "Haryana": ["Gurugram", "Faridabad", "Panipat", "Karnal"],
-      "Himachal Pradesh": ["Shimla", "Manali", "Dharamshala"],
-      "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad"],
-      "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"],
-      "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur"],
-      "Madhya Pradesh": ["Indore", "Bhopal", "Gwalior", "Jabalpur"],
-      "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Thane"],
-      "Manipur": ["Imphal", "Thoubal"],
-      "Meghalaya": ["Shillong", "Tura"],
-      "Mizoram": ["Aizawl", "Lunglei"],
-      "Nagaland": ["Kohima", "Dimapur"],
-      "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Puri"],
-      "Punjab": ["Chandigarh", "Ludhiana", "Amritsar", "Jalandhar"],
-      "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Ajmer"],
-      "Sikkim": ["Gangtok", "Namchi"],
-      "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
-      "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Secunderabad"],
-      "Tripura": ["Agartala"],
-      "Uttar Pradesh": ["Lucknow", "Noida", "Kanpur", "Varanasi", "Agra", "Prayagraj"],
-      "Uttarakhand": ["Dehradun", "Haridwar", "Rishikesh", "Nainital"],
-      "West Bengal": ["Kolkata", "Howrah", "Siliguri", "Durgapur"],
-      "Delhi (NCT)": ["New Delhi", "Dwarka", "Rohini", "Saket", "Connaught Place"],
-      "Jammu & Kashmir": ["Srinagar", "Jammu"],
-      "Ladakh": ["Leh", "Kargil"],
-      "Puducherry": ["Puducherry", "Karaikal"],
-      "Chandigarh (UT)": ["Chandigarh"],
-      "Andaman & Nicobar": ["Port Blair"],
-      "Dadra & Nagar Haveli and Daman & Diu": ["Daman", "Silvassa"],
-      "Lakshadweep": ["Kavaratti"]
+      "Tamil Nadu": ["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Erode","Vellore","Thoothukudi","Thanjavur","Dindigul","Karur","Hosur","Nagercoil","Kanchipuram","Tiruppur","Kumbakonam","Sivakasi","Ooty","Kodaikanal","Cuddalore","Villupuram","Namakkal","Dharmapuri","Krishnagiri","Theni","Ramanathapuram","Nagapattinam","Mayiladuthurai","Virudhunagar","Pollachi","Ambur","Ranipet","Chengalpattu"],
+      "Karnataka": ["Bengaluru","Mysuru","Mangaluru","Hubballi","Dharwad","Belagavi","Shivamogga","Tumakuru","Davangere","Ballari","Vijayapura","Kalaburagi","Udupi","Hassan","Mandya","Chikkamagaluru","Kolar","Raichur","Bidar","Hospet"],
+      "Kerala": ["Kochi","Thiruvananthapuram","Kozhikode","Thrissur","Kollam","Alappuzha","Palakkad","Kottayam","Kannur","Malappuram","Kasaragod","Pathanamthitta","Munnar","Wayanad","Idukki"],
+      "Andhra Pradesh": ["Visakhapatnam","Vijayawada","Guntur","Tirupati","Nellore","Kurnool","Rajahmundry","Kakinada","Kadapa","Anantapur","Eluru","Ongole","Chittoor","Vizianagaram","Srikakulam"],
+      "Telangana": ["Hyderabad","Secunderabad","Warangal","Nizamabad","Karimnagar","Khammam","Mahbubnagar","Ramagundam","Nalgonda","Adilabad","Siddipet"],
+      "Maharashtra": ["Mumbai","Pune","Nagpur","Nashik","Thane","Navi Mumbai","Chhatrapati Sambhajinagar","Solapur","Kolhapur","Amravati","Nanded","Sangli","Jalgaon","Akola","Latur","Satara","Ratnagiri","Lonavala","Shirdi"],
+      "Delhi (NCT)": ["New Delhi","Central Delhi","South Delhi","North Delhi","Dwarka","Rohini","Saket","Connaught Place","Karol Bagh","Laxmi Nagar","Vasant Kunj"],
+      "Uttar Pradesh": ["Lucknow","Noida","Greater Noida","Ghaziabad","Kanpur","Varanasi","Agra","Prayagraj","Meerut","Bareilly","Aligarh","Moradabad","Gorakhpur","Jhansi","Mathura","Ayodhya","Saharanpur","Firozabad"],
+      "Gujarat": ["Ahmedabad","Surat","Vadodara","Rajkot","Gandhinagar","Bhavnagar","Jamnagar","Junagadh","Anand","Navsari","Mehsana","Vapi","Bharuch","Bhuj"],
+      "Rajasthan": ["Jaipur","Jodhpur","Udaipur","Kota","Ajmer","Bikaner","Alwar","Bhilwara","Sikar","Pushkar","Mount Abu","Jaisalmer","Chittorgarh"],
+      "West Bengal": ["Kolkata","Howrah","Siliguri","Durgapur","Asansol","Darjeeling","Kharagpur","Haldia","Malda","Bardhaman","Kalyani","Shantiniketan"],
+      "Punjab": ["Chandigarh","Ludhiana","Amritsar","Jalandhar","Patiala","Bathinda","Mohali","Pathankot","Hoshiarpur","Moga"],
+      "Haryana": ["Gurugram","Faridabad","Panipat","Karnal","Ambala","Rohtak","Hisar","Sonipat","Panchkula","Kurukshetra","Yamunanagar"],
+      "Bihar": ["Patna","Gaya","Muzaffarpur","Bhagalpur","Darbhanga","Purnia","Bihar Sharif","Arrah","Begusarai","Katihar"],
+      "Madhya Pradesh": ["Indore","Bhopal","Gwalior","Jabalpur","Ujjain","Sagar","Satna","Rewa","Ratlam","Dewas","Khajuraho"],
+      "Odisha": ["Bhubaneswar","Cuttack","Rourkela","Puri","Sambalpur","Berhampur","Balasore","Bhadrak","Konark"],
+      "Assam": ["Guwahati","Silchar","Dibrugarh","Jorhat","Nagaon","Tinsukia","Tezpur","Bongaigaon"],
+      "Jharkhand": ["Ranchi","Jamshedpur","Dhanbad","Bokaro","Deoghar","Hazaribagh","Giridih"],
+      "Chhattisgarh": ["Raipur","Bhilai","Durg","Bilaspur","Korba","Rajnandgaon","Jagdalpur"],
+      "Goa": ["Panaji","Margao","Vasco da Gama","Mapusa","Calangute","Ponda","Baga","Candolim"],
+      "Himachal Pradesh": ["Shimla","Manali","Dharamshala","Solan","Mandi","Kullu","Dalhousie","Kasol","Palampur"],
+      "Uttarakhand": ["Dehradun","Haridwar","Rishikesh","Nainital","Haldwani","Roorkee","Mussoorie","Rudrapur"],
+      "Jammu & Kashmir": ["Srinagar","Jammu","Anantnag","Baramulla","Udhampur","Gulmarg","Pahalgam"],
+      "Ladakh": ["Leh","Kargil","Nubra"],
+      "Puducherry": ["Puducherry","Karaikal","Mahe","Yanam"],
+      "Chandigarh (UT)": ["Chandigarh","Manimajra"],
+      "Arunachal Pradesh": ["Itanagar","Naharlagun","Tawang","Pasighat","Ziro"],
+      "Manipur": ["Imphal","Thoubal","Bishnupur","Churachandpur"],
+      "Meghalaya": ["Shillong","Tura","Cherrapunji","Jowai"],
+      "Mizoram": ["Aizawl","Lunglei","Champhai"],
+      "Nagaland": ["Kohima","Dimapur","Mokokchung"],
+      "Sikkim": ["Gangtok","Namchi","Pelling","Gyalshing"],
+      "Tripura": ["Agartala","Udaipur","Dharmanagar"],
+      "Andaman & Nicobar": ["Port Blair","Havelock Island","Diglipur"],
+      "Dadra & Nagar Haveli and Daman & Diu": ["Daman","Diu","Silvassa"],
+      "Lakshadweep": ["Kavaratti","Agatti","Minicoy"]
     };
 
     const CUISINES = [
@@ -534,93 +574,106 @@
       { name: "Biryani", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80" },
       { name: "South Indian", img: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=300&q=80" },
       { name: "North Indian", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=300&q=80" },
+      { name: "Non-Veg Specials", img: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=300&q=80" },
       { name: "Chinese", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=300&q=80" },
       { name: "Italian", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=300&q=80" },
       { name: "Street Food", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=300&q=80" },
       { name: "Desserts", img: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=300&q=80" },
       { name: "Cafe", img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=300&q=80" }
     ];
-    const CUISINE_IMG = Object.fromEntries(CUISINES.map(c => [c.name, c.img]));
-    const DEFAULT_IMG = CUISINE_IMG["All"];
+    const C_IMG = Object.fromEntries(CUISINES.map(c => [c.name, c.img]));
 
-    // Signature popular Indian hotels shown across all states/cities
-    const FAMOUS_HOTELS = [
-      { id: "H01", name: "Meghana Foods", cuisine: "Biryani", rating: 4.6, eta: 28, offer: "20% OFF UPTO ₹100", price: 290, dishes: [
-        { id: "HD1", name: "Veg Hyderabadi Dum Biryani", price: 280, veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: [] },
-        { id: "HD2", name: "Special Chicken Boneless Biryani", price: 340, veg_type: "nonveg", jain_friendly: false, spice_level: 4, allergens: [] },
-        { id: "HD3", name: "Paneer 65 Biryani", price: 310, veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: ["dairy"] }
+    // 14 Hotels covering Veg, Non-Veg, Jain, Egg across India
+    const HOTELS = [
+      { id:"H01", name:"Meghana Foods", type:"Veg & Non-Veg", cuisine:"Biryani", rating:4.6, eta:28, offer:"20% OFF UPTO ₹100", price:290, dishes:[
+        { id:"D1", name:"Hyderabadi Chicken Boneless Biryani", price:340, veg_type:"nonveg", jain:false, spice:4, allergens:[] },
+        { id:"D2", name:"Veg Hyderabadi Dum Biryani", price:260, veg_type:"veg", jain:false, spice:3, allergens:[] },
+        { id:"D3", name:"Paneer 65 Biryani", price:295, veg_type:"veg", jain:false, spice:4, allergens:["dairy"] }
       ]},
-      { id: "H02", name: "Hotel Saravana Bhavan", cuisine: "South Indian", rating: 4.7, eta: 22, offer: "FREE DELIVERY", price: 140, dishes: [
-        { id: "HD4", name: "Ghee Roast Masala Dosa", price: 165, veg_type: "veg", jain_friendly: true, spice_level: 2, allergens: ["dairy"] },
-        { id: "HD5", name: "Mini Tiffin Combo", price: 195, veg_type: "veg", jain_friendly: true, spice_level: 2, allergens: ["dairy"] },
-        { id: "HD6", name: "Filter Coffee & Vada", price: 120, veg_type: "veg", jain_friendly: true, spice_level: 1, allergens: ["dairy"] }
+      { id:"H02", name:"Hotel Saravana Bhavan", type:"Pure Veg", cuisine:"South Indian", rating:4.7, eta:22, offer:"FREE DELIVERY", price:140, dishes:[
+        { id:"D4", name:"Ghee Roast Masala Dosa", price:165, veg_type:"veg", jain:true, spice:2, allergens:["dairy"] },
+        { id:"D5", name:"South Indian Mini Tiffin", price:195, veg_type:"veg", jain:true, spice:2, allergens:["dairy"] },
+        { id:"D6", name:"Sambar Idli & Medu Vada", price:125, veg_type:"veg", jain:true, spice:2, allergens:[] }
       ]},
-      { id: "H03", name: "Haldiram's Royal Kitchen", cuisine: "North Indian", rating: 4.5, eta: 25, offer: "₹75 OFF ABOVE ₹299", price: 180, dishes: [
-        { id: "HD7", name: "Dal Makhani & Butter Naan", price: 260, veg_type: "veg", jain_friendly: false, spice_level: 2, allergens: ["dairy"] },
-        { id: "HD8", name: "Jain Shahi Paneer Thali", price: 295, veg_type: "veg", jain_friendly: true, spice_level: 2, allergens: ["dairy"] },
-        { id: "HD9", name: "Raj Kachori Chaat", price: 150, veg_type: "veg", jain_friendly: true, spice_level: 3, allergens: ["dairy"] }
+      { id:"H03", name:"Anjappar Chettinad", type:"Veg & Non-Veg", cuisine:"Non-Veg Specials", rating:4.5, eta:29, offer:"₹75 OFF ABOVE ₹299", price:270, dishes:[
+        { id:"D7", name:"Chettinad Chicken Pepper Fry", price:285, veg_type:"nonveg", jain:false, spice:5, allergens:[] },
+        { id:"D8", name:"Mutton Sukka & Parotta", price:360, veg_type:"nonveg", jain:false, spice:4, allergens:["gluten"] },
+        { id:"D9", name:"Veg Chettinad Kurma & Appam", price:220, veg_type:"veg", jain:false, spice:3, allergens:[] }
       ]},
-      { id: "H04", name: "Paradise Biryani House", cuisine: "Biryani", rating: 4.4, eta: 30, offer: "15% OFF", price: 250, dishes: [
-        { id: "HD10", name: "Nizami Subz Biryani", price: 259, veg_type: "veg", jain_friendly: false, spice_level: 3, allergens: [] },
-        { id: "HD11", name: "Royal Mutton Dum Biryani", price: 420, veg_type: "nonveg", jain_friendly: false, spice_level: 4, allergens: [] },
-        { id: "HD12", name: "Mirchi Ka Salan Combo", price: 280, veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: ["peanut"] }
+      { id:"H04", name:"Haldiram's Royal Kitchen", type:"Pure Veg", cuisine:"North Indian", rating:4.5, eta:25, offer:"₹75 OFF", price:180, dishes:[
+        { id:"D10", name:"Dal Makhani & Butter Naan", price:260, veg_type:"veg", jain:false, spice:2, allergens:["dairy"] },
+        { id:"D11", name:"Jain Shahi Paneer Thali", price:295, veg_type:"veg", jain:true, spice:2, allergens:["dairy"] },
+        { id:"D12", name:"Raj Kachori Chaat", price:150, veg_type:"veg", jain:true, spice:3, allergens:["dairy"] }
       ]},
-      { id: "H05", name: "Mainland Wok Express", cuisine: "Chinese", rating: 4.3, eta: 27, offer: "BUY 1 GET 1", price: 210, dishes: [
-        { id: "HD13", name: "Veg Schezwan Hakka Noodles", price: 210, veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: ["soy"] },
-        { id: "HD14", name: "Crispy Chilli Paneer", price: 245, veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: ["dairy", "soy"] },
-        { id: "HD15", name: "Chicken Manchurian Fried Rice", price: 290, veg_type: "nonveg", jain_friendly: false, spice_level: 3, allergens: ["soy"] }
+      { id:"H05", name:"Paradise Biryani House", type:"Veg & Non-Veg", cuisine:"Biryani", rating:4.4, eta:30, offer:"15% OFF", price:250, dishes:[
+        { id:"D13", name:"Royal Mutton Dum Biryani", price:420, veg_type:"nonveg", jain:false, spice:4, allergens:[] },
+        { id:"D14", name:"Egg Masala Biryani", price:240, veg_type:"egg", jain:false, spice:3, allergens:[] },
+        { id:"D15", name:"Nizami Subz Veg Biryani", price:230, veg_type:"veg", jain:false, spice:3, allergens:[] }
       ]},
-      { id: "H06", name: "Oven Story Woodfire", cuisine: "Italian", rating: 4.5, eta: 29, offer: "₹100 OFF WITH GENIE100", price: 249, dishes: [
-        { id: "HD16", name: "Margherita Cheese Burst", price: 279, veg_type: "veg", jain_friendly: true, spice_level: 1, allergens: ["dairy", "gluten"] },
-        { id: "HD17", name: "Peri Peri Farmhouse Pizza", price: 329, veg_type: "veg", jain_friendly: false, spice_level: 3, allergens: ["dairy", "gluten"] },
-        { id: "HD18", name: "Creamy Alfredo Pasta", price: 265, veg_type: "veg", jain_friendly: true, spice_level: 1, allergens: ["dairy", "gluten"] }
+      { id:"H06", name:"Karim's Mughlai Darbar", type:"Non-Veg Specialist", cuisine:"Non-Veg Specials", rating:4.6, eta:31, offer:"20% OFF", price:310, dishes:[
+        { id:"D16", name:"Butter Chicken & Garlic Naan", price:340, veg_type:"nonveg", jain:false, spice:3, allergens:["dairy","gluten"] },
+        { id:"D17", name:"Chicken Tandoori Half", price:320, veg_type:"nonveg", jain:false, spice:4, allergens:["dairy"] },
+        { id:"D18", name:"Paneer Tikka Masala", price:265, veg_type:"veg", jain:false, spice:3, allergens:["dairy"] }
       ]},
-      { id: "H07", name: "Bombay Street Chaat", cuisine: "Street Food", rating: 4.4, eta: 19, offer: "FLAT ₹50 OFF", price: 90, dishes: [
-        { id: "HD19", name: "Pav Bhaji Extra Butter", price: 130, veg_type: "veg", jain_friendly: false, spice_level: 3, allergens: ["dairy", "gluten"] },
-        { id: "HD20", name: "Jain Pani Puri (8 pcs)", price: 90, veg_type: "veg", jain_friendly: true, spice_level: 3, allergens: [] },
-        { id: "HD21", name: "Vada Pav Cheese Grill", price: 110, veg_type: "veg", jain_friendly: false, spice_level: 3, allergens: ["dairy", "gluten"] }
+      { id:"H07", name:"Mainland Wok Express", type:"Veg & Non-Veg", cuisine:"Chinese", rating:4.3, eta:26, offer:"BUY 1 GET 1", price:210, dishes:[
+        { id:"D19", name:"Veg Schezwan Hakka Noodles", price:210, veg_type:"veg", jain:false, spice:4, allergens:["soy"] },
+        { id:"D20", name:"Chicken Manchurian Fried Rice", price:285, veg_type:"nonveg", jain:false, spice:3, allergens:["soy"] },
+        { id:"D21", name:"Crispy Chilli Paneer", price:245, veg_type:"veg", jain:false, spice:4, allergens:["dairy","soy"] }
       ]},
-      { id: "H08", name: "Theobroma Patisserie", cuisine: "Desserts", rating: 4.8, eta: 20, offer: "FREE BROWNIE", price: 160, dishes: [
-        { id: "HD22", name: "Belgian Chocolate Overload Cake", price: 220, veg_type: "veg", jain_friendly: true, spice_level: 0, allergens: ["dairy", "gluten"] },
-        { id: "HD23", name: "Rasmalai Tres Leches", price: 195, veg_type: "veg", jain_friendly: true, spice_level: 0, allergens: ["dairy"] },
-        { id: "HD24", name: "Choco Lava Cup", price: 140, veg_type: "egg", jain_friendly: false, spice_level: 0, allergens: ["dairy", "gluten"] }
+      { id:"H08", name:"Oven Story Woodfire", type:"Veg & Non-Veg", cuisine:"Italian", rating:4.5, eta:28, offer:"₹100 OFF: GENIE100", price:249, dishes:[
+        { id:"D22", name:"Margherita Cheese Burst (Veg)", price:269, veg_type:"veg", jain:true, spice:1, allergens:["dairy","gluten"] },
+        { id:"D23", name:"BBQ Chicken Overload Pizza", price:349, veg_type:"nonveg", jain:false, spice:3, allergens:["dairy","gluten"] },
+        { id:"D24", name:"Creamy Alfredo Pasta", price:259, veg_type:"veg", jain:true, spice:1, allergens:["dairy","gluten"] }
       ]},
-      { id: "H09", name: "Third Wave Brew Cafe", cuisine: "Cafe", rating: 4.6, eta: 18, offer: "20% OFF", price: 150, dishes: [
-        { id: "HD25", name: "Classic Cold Coffee", price: 175, veg_type: "veg", jain_friendly: true, spice_level: 0, allergens: ["dairy"] },
-        { id: "HD26", name: "Paneer Tikka Sourdough Melt", price: 240, veg_type: "veg", jain_friendly: false, spice_level: 2, allergens: ["dairy", "gluten"] },
-        { id: "HD27", name: "Almond Croissant", price: 185, veg_type: "veg", jain_friendly: true, spice_level: 0, allergens: ["dairy", "gluten"] }
+      { id:"H09", name:"Dindigul Thalappakatti", type:"Veg & Non-Veg", cuisine:"Biryani", rating:4.6, eta:27, offer:"10% OFF", price:280, dishes:[
+        { id:"D25", name:"Thalappakatti Mutton Biryani", price:395, veg_type:"nonveg", jain:false, spice:4, allergens:[] },
+        { id:"D26", name:"Thalappakatti Chicken 65", price:265, veg_type:"nonveg", jain:false, spice:4, allergens:[] },
+        { id:"D27", name:"Veg Seeraga Samba Biryani", price:240, veg_type:"veg", jain:false, spice:3, allergens:[] }
+      ]},
+      { id:"H10", name:"Bombay Street Chaat", type:"Pure Veg", cuisine:"Street Food", rating:4.4, eta:19, offer:"FLAT ₹50 OFF", price:90, dishes:[
+        { id:"D28", name:"Pav Bhaji Extra Butter", price:130, veg_type:"veg", jain:false, spice:3, allergens:["dairy","gluten"] },
+        { id:"D29", name:"Jain Pani Puri (8 pcs)", price:90, veg_type:"veg", jain:true, spice:3, allergens:[] },
+        { id:"D30", name:"Cheese Grill Vada Pav", price:110, veg_type:"veg", jain:false, spice:3, allergens:["dairy","gluten"] }
+      ]},
+      { id:"H11", name:"Theobroma Patisserie", type:"Veg & Egg", cuisine:"Desserts", rating:4.8, eta:20, offer:"FREE BROWNIE", price:160, dishes:[
+        { id:"D31", name:"Belgian Chocolate Cake (Veg)", price:220, veg_type:"veg", jain:true, spice:0, allergens:["dairy","gluten"] },
+        { id:"D32", name:"Rasmalai Tres Leches", price:195, veg_type:"veg", jain:true, spice:0, allergens:["dairy"] },
+        { id:"D33", name:"Choco Lava Cup (Egg)", price:140, veg_type:"egg", jain:false, spice:0, allergens:["dairy","gluten"] }
+      ]},
+      { id:"H12", name:"Third Wave Brew Cafe", type:"Veg & Non-Veg", cuisine:"Cafe", rating:4.6, eta:18, offer:"20% OFF", price:150, dishes:[
+        { id:"D34", name:"Classic Cold Coffee", price:175, veg_type:"veg", jain:true, spice:0, allergens:["dairy"] },
+        { id:"D35", name:"Grilled Chicken Club Sandwich", price:255, veg_type:"nonveg", jain:false, spice:2, allergens:["gluten"] },
+        { id:"D36", name:"Paneer Tikka Sourdough Melt", price:235, veg_type:"veg", jain:false, spice:2, allergens:["dairy","gluten"] }
       ]}
     ];
 
-    // State
-    let USERS = JSON.parse(localStorage.getItem("twg_users_v2") || "null") || [
-      { name: "Aarav Sharma", email: "demo@twiggy.in", password: "demo123", phone: "+91 98765 43210", state: "Karnataka", city: "Bengaluru", diet: "veg", allergens: ["peanut"], budget: 500 }
+    // App State
+    let USERS = JSON.parse(localStorage.getItem("twg_users_v3") || "null") || [
+      { name:"Aarav Sharma", email:"demo@twiggy.in", password:"demo123", phone:"+91 98765 43210", state:"Tamil Nadu", city:"Chennai", diet:"nonveg", allergens:[], budget:500 }
     ];
-    let USER = JSON.parse(localStorage.getItem("twg_cur_user_v2") || "null") || USERS[0];
-    let CART = JSON.parse(localStorage.getItem("twg_cart_v2") || "[]");
-    let ORDERS = JSON.parse(localStorage.getItem("twg_orders_v2") || "[]");
-    let DELIVERY = JSON.parse(localStorage.getItem("twg_delivery_v2") || "null") || { name: USER.name, phone: USER.phone || "", state: USER.state || "Karnataka", city: USER.city || "Bengaluru", address: "12th Main, Indiranagar", pin: "560038", landmark: "", tag: "Home" };
+    let USER = JSON.parse(localStorage.getItem("twg_cur_v3") || "null") || null;
+    let CART = JSON.parse(localStorage.getItem("twg_cart_v3") || "[]");
+    let ORDERS = JSON.parse(localStorage.getItem("twg_orders_v3") || "[]");
+    let DELIVERY = JSON.parse(localStorage.getItem("twg_del_v3") || "null") || { name:"", phone:"", state:"Tamil Nadu", city:"Chennai", address:"", pin:"", landmark:"", tag:"Home" };
     let SELECTED_CUISINE = "All";
     let COUPON_DISCOUNT = 0;
     let PAY_METHOD = "UPI";
     let LAST_DISH = null;
     let PENDING_ORDER = false;
-    let ACTIVE_ORDER_ID = null;
+    let ACTIVE_ORDER = null;
 
     function persist() {
-      localStorage.setItem("twg_users_v2", JSON.stringify(USERS));
-      localStorage.setItem("twg_cur_user_v2", JSON.stringify(USER));
-      localStorage.setItem("twg_cart_v2", JSON.stringify(CART));
-      localStorage.setItem("twg_orders_v2", JSON.stringify(ORDERS));
-      localStorage.setItem("twg_delivery_v2", JSON.stringify(DELIVERY));
+      localStorage.setItem("twg_users_v3", JSON.stringify(USERS));
+      localStorage.setItem("twg_cur_v3", JSON.stringify(USER));
+      localStorage.setItem("twg_cart_v3", JSON.stringify(CART));
+      localStorage.setItem("twg_orders_v3", JSON.stringify(ORDERS));
+      localStorage.setItem("twg_del_v3", JSON.stringify(DELIVERY));
     }
-
     function toast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg; t.style.display = "block";
       setTimeout(() => t.style.display = "none", 2600);
     }
-
     function toggleTheme() {
       const root = document.documentElement;
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -634,59 +687,61 @@
       document.getElementById("themeBtn").textContent = saved === "dark" ? "☀️ Light" : "🌙 Dark";
     })();
 
-    function fillStates(selectId, selectedState) {
-      const el = document.getElementById(selectId);
-      el.innerHTML = Object.keys(INDIA_LOCATIONS).map(s => `<option value="${s}" ${s === selectedState ? "selected" : ""}>${s}</option>`).join("");
+    function fillStates(id, sel) {
+      document.getElementById(id).innerHTML = Object.keys(INDIA_LOCATIONS)
+        .map(s => `<option value="${s}" ${s === sel ? "selected" : ""}>${s}</option>`).join("");
     }
-    function fillCities(state, citySelectId, selectedCity) {
-      const el = document.getElementById(citySelectId);
-      const list = INDIA_LOCATIONS[state] || ["Bengaluru"];
-      el.innerHTML = list.map(c => `<option value="${c}" ${c === selectedCity ? "selected" : ""}>${c}</option>`).join("");
+    function fillCities(st, id, sel) {
+      const list = INDIA_LOCATIONS[st] || ["Chennai"];
+      document.getElementById(id).innerHTML = list
+        .map(c => `<option value="${c}" ${c === sel ? "selected" : ""}>${c}</option>`).join("");
     }
     function onStateChange() {
       const st = document.getElementById("stateSelect").value;
       fillCities(st, "citySelect");
-      USER.state = st;
-      USER.city = document.getElementById("citySelect").value;
-      DELIVERY.state = USER.state;
-      DELIVERY.city = USER.city;
-      persist();
-      renderRestaurants();
+      const ct = document.getElementById("citySelect").value;
+      DELIVERY.state = st; DELIVERY.city = ct;
+      if (USER) { USER.state = st; USER.city = ct; }
+      persist(); renderRestaurants();
     }
     function onCityChange() {
-      USER.city = document.getElementById("citySelect").value;
-      DELIVERY.city = USER.city;
-      persist();
-      renderRestaurants();
+      const ct = document.getElementById("citySelect").value;
+      DELIVERY.city = ct;
+      if (USER) USER.city = ct;
+      persist(); renderRestaurants();
     }
 
-    function showPage(name) {
+    const FLOW_ORDER = ["login", "home", "cartpay", "delivery"];
+    function goPage(name) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById("page-" + name).classList.add("active");
       document.querySelectorAll("button.nav-btn").forEach(b => b.classList.remove("active"));
       const nb = document.getElementById("nav-" + name);
       if (nb) nb.classList.add("active");
-      if (name === "cart") renderCartPage();
+      const curIdx = FLOW_ORDER.indexOf(name);
+      FLOW_ORDER.forEach((s, i) => {
+        const el = document.getElementById("step-" + s);
+        el.className = "flow-step" + (i === curIdx ? " active" : i < curIdx ? " done" : "");
+      });
+      if (name === "home") renderRestaurants();
+      if (name === "cartpay") renderCartPay();
       if (name === "delivery") renderDeliveryPage();
-      if (name === "payment") renderPaymentPage();
-      if (name === "orders") renderOrdersPage();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function curDiet() { return (USER && USER.diet) ? USER.diet : document.getElementById("dietSelect").value; }
     function updateDiet() {
-      USER.diet = document.getElementById("dietSelect").value;
-      persist();
-      renderRestaurants();
+      const d = document.getElementById("dietSelect").value;
+      if (USER) USER.diet = d;
+      persist(); renderRestaurants();
     }
-    function dietCompatible(d) {
-      if (USER.diet === "jain") return d.veg_type === "veg" && d.jain_friendly;
-      if (USER.diet === "veg") return d.veg_type === "veg";
-      if (USER.diet === "eggetarian") return d.veg_type === "veg" || d.veg_type === "egg";
-      return true;
-    }
-    function allergenHit(d) {
-      const u = new Set((USER.allergens || []).map(x => x.toLowerCase()));
-      return (d.allergens || []).filter(a => u.has(a.toLowerCase()));
+    function dishOk(d) {
+      const diet = curDiet();
+      if (diet === "jain" && !(d.veg_type === "veg" && d.jain)) return false;
+      if (diet === "veg" && d.veg_type !== "veg") return false;
+      if (diet === "eggetarian" && !(d.veg_type === "veg" || d.veg_type === "egg")) return false;
+      const al = (USER && USER.allergens) ? USER.allergens.map(x => x.toLowerCase()) : [];
+      return !(d.allergens || []).some(a => al.includes(a.toLowerCase()));
     }
 
     function renderCuisines() {
@@ -697,141 +752,132 @@
         </div>
       `).join("");
     }
-
-    function getRestaurantsForCity() {
-      const city = USER.city || "Bengaluru";
-      return FAMOUS_HOTELS.map(h => ({
-        ...h,
-        city,
-        state: USER.state,
-        displayName: `${h.name} (${city})`,
-        safeDishes: h.dishes.filter(d => dietCompatible(d) && !allergenHit(d).length)
-      }));
-    }
-
     function renderRestaurants() {
+      const st = document.getElementById("stateSelect").value;
+      const ct = document.getElementById("citySelect").value;
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const list = getRestaurantsForCity().filter(r => {
-        if (SELECTED_CUISINE !== "All" && r.cuisine !== SELECTED_CUISINE) return false;
-        if (q && !(r.name + " " + r.cuisine + " " + r.dishes.map(d => d.name).join(" ")).toLowerCase().includes(q)) return false;
+      const list = HOTELS.filter(h => {
+        if (SELECTED_CUISINE !== "All" && h.cuisine !== SELECTED_CUISINE) return false;
+        if (q && !(h.name + " " + h.cuisine + " " + h.type + " " + h.dishes.map(d => d.name).join(" ")).toLowerCase().includes(q)) return false;
         return true;
       });
-      document.getElementById("restHeading").textContent = `Top Hotels & Restaurants in ${USER.city}, ${USER.state}`;
+      document.getElementById("restHeading").textContent = `Top Hotels & Restaurants in ${ct}, ${st}`;
       document.getElementById("restCount").textContent = `${list.length} hotels`;
-      document.getElementById("restaurantGrid").innerHTML = list.map(r => `
-        <div class="card" onclick="openMenu('${r.id}')">
-          <div class="card-img-wrap">
-            <img src="${CUISINE_IMG[r.cuisine] || DEFAULT_IMG}" alt="${r.name}" loading="lazy" />
-            <span class="offer-tag">${r.offer}</span>
-            <span class="rating-pill">★ ${r.rating}</span>
+      document.getElementById("restaurantGrid").innerHTML = list.map(h => {
+        const safeCount = h.dishes.filter(dishOk).length;
+        return `
+          <div class="card" onclick="openMenu('${h.id}')">
+            <div class="card-img-wrap">
+              <img src="${C_IMG[h.cuisine] || C_IMG['All']}" alt="${h.name}" loading="lazy" />
+              <span class="type-badge">${h.type}</span>
+              <span class="offer-tag">${h.offer}</span>
+              <span class="rating-pill">★ ${h.rating}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${h.name}</div>
+              <div class="card-meta"><span>${h.cuisine}</span><span>${h.eta} mins</span></div>
+              <div class="card-meta"><span>📍 ${ct}</span><span>₹${h.price} for one · ${safeCount} available</span></div>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="card-title">${r.name}</div>
-            <div class="card-meta"><span>${r.cuisine}</span><span>${r.eta} mins</span></div>
-            <div class="card-meta"><span>📍 ${r.city}</span><span>₹${r.price} for one · ${r.safeDishes.length} safe</span></div>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function openMenu(rid) {
-      const r = getRestaurantsForCity().find(x => x.id === rid);
-      if (!r) return;
+    function openMenu(hid) {
+      const h = HOTELS.find(x => x.id === hid);
+      const ct = document.getElementById("citySelect").value;
       document.getElementById("menuContent").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
           <div>
-            <h2>${r.name}</h2>
-            <div style="color:var(--muted);font-size:0.86rem;">${r.cuisine} · 📍 ${r.city}, ${r.state} · ★ ${r.rating} · ${r.eta} mins</div>
+            <h2>${h.name}</h2>
+            <div style="color:var(--muted);font-size:0.86rem;">${h.type} · ${h.cuisine} · 📍 ${ct} · ★ ${h.rating} · ${h.eta} mins</div>
           </div>
           <button onclick="closeMenu()">✕</button>
         </div>
-        ${r.dishes.map(d => {
-          const ok = dietCompatible(d) && !allergenHit(d).length;
+        ${h.dishes.map(d => {
+          const ok = dishOk(d);
+          const tag = d.veg_type === "veg" ? `<span class="veg-dot">● VEG</span>` : d.veg_type === "egg" ? `<span class="jain-dot">● EGG</span>` : `<span class="nonveg-dot">● NON-VEG</span>`;
           return `
             <div class="dish-row">
               <div style="display:flex;gap:12px;align-items:center;">
-                <img src="${CUISINE_IMG[r.cuisine] || DEFAULT_IMG}" alt="${d.name}" />
+                <img src="${C_IMG[h.cuisine] || C_IMG['All']}" alt="${d.name}" />
                 <div>
-                  <strong>${d.name}</strong> <span class="pill">${d.veg_type}</span>
-                  <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">₹${d.price} · Spice ${d.spice_level}/5 ${d.jain_friendly ? "· Jain OK" : ""}</div>
-                  ${!ok ? `<div style="font-size:0.76rem;color:var(--red);">Blocked by ${USER.diet} / allergen guardrail</div>` : ""}
+                  <strong>${d.name}</strong> ${tag}
+                  <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">₹${d.price} · Spice ${d.spice}/5 ${d.jain ? "· Jain OK" : ""}</div>
+                  ${!ok ? `<div style="font-size:0.76rem;color:var(--red);">Blocked by ${curDiet()} / allergen guardrail</div>` : ""}
                 </div>
               </div>
-              <button class="${ok ? "primary" : ""}" ${ok ? "" : "disabled"} onclick="addToCart('${r.id}','${d.id}')">${ok ? "+ Add" : "Blocked"}</button>
+              <button class="${ok ? "primary" : ""}" ${ok ? "" : "disabled"} onclick="addToCart('${h.id}','${d.id}')">${ok ? "+ Add" : "Blocked"}</button>
             </div>
           `;
         }).join("")}
+        <div style="margin-top:16px;text-align:right;">
+          <button class="primary" onclick="closeMenu();goPage('cartpay');">Go to Cart &amp; Pay →</button>
+        </div>
       `;
       document.getElementById("menuModal").classList.add("open");
     }
     function closeMenu() { document.getElementById("menuModal").classList.remove("open"); }
 
-    function addToCart(rid, did) {
-      const r = FAMOUS_HOTELS.find(x => x.id === rid);
-      const d = r.dishes.find(x => x.id === did);
-      if (!dietCompatible(d) || allergenHit(d).length) return toast("Blocked by diet/allergen guardrail");
-      if (CART.length && CART[0].hotelId !== rid) CART = [];
+    function addToCart(hid, did) {
+      const h = HOTELS.find(x => x.id === hid);
+      const d = h.dishes.find(x => x.id === did);
+      if (!dishOk(d)) return toast("Blocked by diet/allergen guardrail");
+      if (CART.length && CART[0].hotelId !== hid) CART = [];
       const ex = CART.find(c => c.dishId === did);
+      const ct = document.getElementById("citySelect").value;
       if (ex) ex.qty += 1;
-      else CART.push({ hotelId: rid, hotelName: `${r.name} (${USER.city})`, cuisine: r.cuisine, dishId: did, name: d.name, price: d.price, qty: 1, eta: r.eta });
+      else CART.push({ hotelId: hid, hotelName: `${h.name} (${ct})`, dishId: did, name: d.name, veg_type: d.veg_type, price: d.price, qty: 1, eta: h.eta });
       LAST_DISH = did;
-      persist();
-      updateCartBadge();
+      persist(); updateBadge();
       toast(`Added ${d.name} to cart!`);
     }
-
     function updateQty(did, delta) {
       const ex = CART.find(c => c.dishId === did);
       if (!ex) return;
       ex.qty += delta;
       if (ex.qty <= 0) CART = CART.filter(c => c.dishId !== did);
-      persist();
-      updateCartBadge();
-      renderCartPage();
+      persist(); updateBadge(); renderCartPay();
     }
-
-    function updateCartBadge() {
-      document.getElementById("cartBadge").textContent = CART.reduce((s, i) => s + i.qty, 0);
-    }
-
+    function updateBadge() { document.getElementById("cartBadge").textContent = CART.reduce((s, i) => s + i.qty, 0); }
     function getBill() {
       const subtotal = CART.reduce((s, i) => s + i.price * i.qty, 0);
       const delivery = subtotal > 0 ? 35 : 0;
       const gst = Math.round(subtotal * 0.05);
       const discount = Math.min(subtotal, COUPON_DISCOUNT);
-      const total = Math.max(0, subtotal + delivery + gst - discount);
-      return { subtotal, delivery, gst, discount, total };
+      return { subtotal, delivery, gst, discount, total: Math.max(0, subtotal + delivery + gst - discount) };
     }
-
     function applyCoupon() {
       const code = (document.getElementById("couponInput").value || "").trim().toUpperCase();
-      if (code === "TWIGGY50") { COUPON_DISCOUNT = 50; toast("Coupon TWIGGY50 applied (-₹50)!"); }
-      else if (code === "GENIE100") { COUPON_DISCOUNT = 100; toast("Coupon GENIE100 applied (-₹100)!"); }
+      if (code === "TWIGGY50") { COUPON_DISCOUNT = 50; toast("TWIGGY50 applied (−₹50)!"); }
+      else if (code === "GENIE100") { COUPON_DISCOUNT = 100; toast("GENIE100 applied (−₹100)!"); }
       else { COUPON_DISCOUNT = 0; toast("Invalid coupon code"); }
-      renderCartPage();
+      renderCartPay();
     }
-
-    function renderCartPage() {
-      const p = document.getElementById("cartItemsPanel");
+    function selectPay(m) {
+      PAY_METHOD = m;
+      ["upi", "card", "net", "cod"].forEach(k => document.getElementById("pay-" + k).classList.remove("selected"));
+      document.getElementById("pay-" + { UPI:"upi", CARD:"card", NETBANKING:"net", COD:"cod" }[m]).classList.add("selected");
+      document.getElementById("upiBox").style.display = m === "UPI" ? "block" : "none";
+    }
+    function renderCartPay() {
+      const cp = document.getElementById("cartItemsPanel");
       if (!CART.length) {
-        p.innerHTML = `<p style="color:var(--muted);">Your cart is empty. <button class="primary" onclick="showPage('home')" style="margin-left:8px;">Browse Hotels</button></p>`;
-        document.getElementById("cartBillSummary").innerHTML = "";
-        return;
-      }
-      p.innerHTML = `
-        <h3 style="margin-bottom:10px;">${CART[0].hotelName}</h3>
-        ${CART.map(i => `
-          <div class="cart-row">
-            <div><strong>${i.name}</strong><div style="font-size:0.8rem;color:var(--muted);">₹${i.price} each</div></div>
-            <div class="qty-box">
-              <button onclick="updateQty('${i.dishId}', -1)">−</button>
-              <strong>${i.qty}</strong>
-              <button onclick="updateQty('${i.dishId}', 1)">+</button>
-              <strong style="min-width:60px;text-align:right;">₹${i.price * i.qty}</strong>
+        cp.innerHTML = `<p style="color:var(--muted);">Your cart is empty. <button class="primary" onclick="goPage('home')" style="margin-left:8px;">Browse Hotels</button></p>`;
+      } else {
+        cp.innerHTML = `<div style="font-weight:800;margin-bottom:8px;">${CART[0].hotelName}</div>` +
+          CART.map(i => `
+            <div class="cart-row">
+              <div><strong>${i.name}</strong><div style="font-size:0.78rem;color:var(--muted);">₹${i.price} · ${i.veg_type.toUpperCase()}</div></div>
+              <div class="qty-box">
+                <button onclick="updateQty('${i.dishId}',-1)">−</button>
+                <strong>${i.qty}</strong>
+                <button onclick="updateQty('${i.dishId}',1)">+</button>
+                <strong style="min-width:58px;text-align:right;">₹${i.price * i.qty}</strong>
+              </div>
             </div>
-          </div>
-        `).join("")}
-      `;
+          `).join("");
+      }
       const b = getBill();
       document.getElementById("cartBillSummary").innerHTML = `
         <div class="summary-row"><span>Item Total</span><span>₹${b.subtotal}</span></div>
@@ -840,27 +886,45 @@
         <div class="summary-row" style="color:var(--green);"><span>Discount</span><span>−₹${b.discount}</span></div>
         <div class="summary-row total"><span>To Pay</span><span>₹${b.total}</span></div>
       `;
+      document.getElementById("highValueWarn").style.display = b.total > 2000 ? "block" : "none";
+    }
+    function proceedToDelivery() {
+      if (!CART.length) return toast("Please add at least one dish first!");
+      const b = getBill();
+      if (b.total > 2000 && !document.getElementById("hvConfirm").checked) {
+        return toast("Please confirm the high-value order above ₹2,000");
+      }
+      goPage("delivery");
     }
 
     function renderDeliveryPage() {
-      fillStates("delState", DELIVERY.state || USER.state);
-      fillCities(DELIVERY.state || USER.state, "delCity", DELIVERY.city || USER.city);
-      document.getElementById("delName").value = DELIVERY.name || USER.name;
-      document.getElementById("delPhone").value = DELIVERY.phone || USER.phone || "";
+      document.getElementById("deliveryFormWrap").style.display = "block";
+      document.getElementById("thankYouWrap").style.display = "none";
+      const st = document.getElementById("stateSelect").value;
+      const ct = document.getElementById("citySelect").value;
+      fillStates("delState", DELIVERY.state || st);
+      fillCities(DELIVERY.state || st, "delCity", DELIVERY.city || ct);
+      document.getElementById("delName").value = DELIVERY.name || (USER ? USER.name : "");
+      document.getElementById("delPhone").value = DELIVERY.phone || (USER ? USER.phone : "");
       document.getElementById("delAddress").value = DELIVERY.address || "";
       document.getElementById("delPin").value = DELIVERY.pin || "";
       document.getElementById("delLandmark").value = DELIVERY.landmark || "";
       const b = getBill();
       document.getElementById("deliverySummary").innerHTML = CART.length
-        ? `<p><strong>${CART[0].hotelName}</strong></p><p style="color:var(--muted);margin:6px 0;">ETA: ~${CART[0].eta} mins</p><div class="summary-row total"><span>Total Payable</span><span>₹${b.total}</span></div>`
-        : `<p style="color:var(--muted);">Add items from Home to proceed.</p>`;
+        ? `<p><strong>${CART[0].hotelName}</strong></p>
+           <div style="color:var(--muted);font-size:0.85rem;margin:6px 0;">Payment: <strong>${PAY_METHOD}</strong> · ETA ~${CART[0].eta} mins</div>
+           <hr style="border-color:var(--border);margin:10px 0;" />
+           ${CART.map(i => `<div class="summary-row"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join("")}
+           <div class="summary-row total"><span>Total</span><span>₹${b.total}</span></div>`
+        : `<p style="color:var(--muted);">No items in cart. <button class="primary" onclick="goPage('home')">Order Food</button></p>`;
     }
     function setAddrTag(tag) {
       DELIVERY.tag = tag;
       ["Home", "Work", "Other"].forEach(t => document.getElementById("tag" + t).className = t === tag ? "nav-btn active" : "nav-btn");
     }
-    function saveDeliveryAndNext(e) {
+    function placeOrderFinal(e) {
       e.preventDefault();
+      if (!CART.length) return toast("Cart is empty!");
       DELIVERY.name = document.getElementById("delName").value.trim();
       DELIVERY.phone = document.getElementById("delPhone").value.trim();
       DELIVERY.state = document.getElementById("delState").value;
@@ -868,93 +932,53 @@
       DELIVERY.address = document.getElementById("delAddress").value.trim();
       DELIVERY.pin = document.getElementById("delPin").value.trim();
       DELIVERY.landmark = document.getElementById("delLandmark").value.trim();
-      persist();
-      showPage("payment");
-    }
-
-    function selectPay(m) {
-      PAY_METHOD = m;
-      ["upi", "card", "net", "cod"].forEach(k => document.getElementById("pay-" + k).classList.remove("selected"));
-      const map = { UPI: "upi", CARD: "card", NETBANKING: "net", COD: "cod" };
-      document.getElementById("pay-" + map[m]).classList.add("selected");
-      document.getElementById("upiBox").style.display = m === "UPI" ? "block" : "none";
-    }
-    function renderPaymentPage() {
       const b = getBill();
-      document.getElementById("highValueWarn").style.display = b.total > 2000 ? "block" : "none";
-      document.getElementById("paymentSummary").innerHTML = CART.length ? `
-        <p><strong>Deliver to (${DELIVERY.tag}):</strong><br/>${DELIVERY.name} · ${DELIVERY.phone}<br/>${DELIVERY.address}, ${DELIVERY.city}, ${DELIVERY.state} - ${DELIVERY.pin}</p>
-        <hr style="border-color:var(--border);margin:12px 0;" />
-        ${CART.map(i => `<div class="summary-row"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join("")}
-        <div class="summary-row total"><span>Grand Total</span><span>₹${b.total}</span></div>
-      ` : `<p style="color:var(--muted);">Cart is empty.</p>`;
-    }
-
-    function confirmAndPlaceOrder() {
-      if (!CART.length) return toast("Your cart is empty!");
-      const b = getBill();
-      if (b.total > 2000 && !document.getElementById("hvConfirm").checked) {
-        return toast("Please confirm the high-value order above ₹2,000");
-      }
       const oid = "ORD_" + Math.random().toString(36).slice(2, 9).toUpperCase();
       const order = {
-        id: oid,
-        hotel: CART[0].hotelName,
-        items: [...CART],
-        total: b.total,
-        payMethod: PAY_METHOD,
+        id: oid, hotel: CART[0].hotelName, total: b.total, payMethod: PAY_METHOD,
         address: `${DELIVERY.address}, ${DELIVERY.city}, ${DELIVERY.state} - ${DELIVERY.pin}`,
-        status: "PLACED",
-        eta: CART[0].eta,
-        createdAt: new Date().toLocaleTimeString()
+        eta: CART[0].eta, status: "PLACED", createdAt: new Date().toLocaleTimeString()
       };
       ORDERS.unshift(order);
-      ACTIVE_ORDER_ID = oid;
-      CART = [];
-      COUPON_DISCOUNT = 0;
-      persist();
-      updateCartBadge();
-      showPage("orders");
-      simulateLiveOrder(oid);
-      toast(`Order ${oid} placed!`);
-    }
-
-    function simulateLiveOrder(oid) {
-      const steps = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+      ACTIVE_ORDER = order;
+      CART = []; COUPON_DISCOUNT = 0;
+      persist(); updateBadge();
+      document.getElementById("deliveryFormWrap").style.display = "none";
+      document.getElementById("thankYouWrap").style.display = "block";
+      document.getElementById("tySubtitle").textContent = `Order ${oid} confirmed! Paying ₹${order.total} via ${order.payMethod}. Arriving in ~${order.eta} mins.`;
+      renderLiveTracking();
+      const steps = ["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
       let idx = 0;
-      const timer = setInterval(() => {
-        const o = ORDERS.find(x => x.id === oid);
-        if (!o) return clearInterval(timer);
-        o.status = steps[idx];
-        persist();
-        if (document.getElementById("page-orders").classList.contains("active")) renderOrdersPage();
+      const iv = setInterval(() => {
+        if (!ACTIVE_ORDER || ACTIVE_ORDER.id !== oid) return clearInterval(iv);
+        ACTIVE_ORDER.status = steps[idx];
+        persist(); renderLiveTracking();
         idx++;
-        if (idx >= steps.length) clearInterval(timer);
-      }, 3500);
+        if (idx >= steps.length) clearInterval(iv);
+      }, 3000);
     }
-
-    function renderOrdersPage() {
-      const active = ORDERS.find(o => o.id === ACTIVE_ORDER_ID) || ORDERS[0];
-      const ac = document.getElementById("activeOrderCard");
-      const steps = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
-      if (active) {
-        ac.style.display = "block";
-        const curIdx = steps.indexOf(active.status);
-        ac.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div><h3>Live Order: ${active.id}</h3><div style="color:var(--muted);font-size:0.86rem;">${active.hotel} · Paid via ${active.payMethod} · ₹${active.total}</div></div>
-            <span class="pill" style="color:var(--green);border-color:var(--green);font-weight:700;">${active.status}</span>
-          </div>
-          <div class="stepper">
-            ${steps.map((s, i) => `<div class="step-node ${i < curIdx ? "done" : i === curIdx ? "active" : ""}">${s.replaceAll("_", " ")}</div>`).join("")}
-          </div>
-          <div style="font-size:0.86rem;color:var(--muted);">📍 Delivering to: ${active.address} · Rider ETA ~${active.eta} mins</div>
-        `;
-      } else ac.style.display = "none";
-
-      document.getElementById("ordersList").innerHTML = ORDERS.length
-        ? ORDERS.map(o => `<div class="cart-row"><div><strong>${o.id}</strong> · ${o.hotel}<div style="font-size:0.8rem;color:var(--muted);">${o.createdAt} · ${o.status}</div></div><strong>₹${o.total}</strong></div>`).join("")
-        : `<p style="color:var(--muted);">No orders placed yet.</p>`;
+    function renderLiveTracking() {
+      if (!ACTIVE_ORDER) return;
+      const steps = ["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
+      const ci = steps.indexOf(ACTIVE_ORDER.status);
+      document.getElementById("liveTrackingPanel").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div><h3>Order ${ACTIVE_ORDER.id}</h3><div style="color:var(--muted);font-size:0.86rem;">${ACTIVE_ORDER.hotel} · ₹${ACTIVE_ORDER.total} · ${ACTIVE_ORDER.payMethod}</div></div>
+          <span class="pill" style="color:#22c55e;border-color:var(--green);">${ACTIVE_ORDER.status}</span>
+        </div>
+        <div class="stepper">
+          ${steps.map((s, i) => `<div class="step-node ${i < ci ? "done" : i === ci ? "active" : ""}">${s.replaceAll("_"," ")}</div>`).join("")}
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);">📍 Delivering to: <strong>${ACTIVE_ORDER.address}</strong></div>
+      `;
+    }
+    function orderMore() { goPage("home"); }
+    function showPastOrders() {
+      const p = document.getElementById("pastOrdersPanel");
+      p.style.display = p.style.display === "none" ? "block" : "none";
+      document.getElementById("ordersList").innerHTML = ORDERS.map(o =>
+        `<div class="cart-row"><div><strong>${o.id}</strong> · ${o.hotel}<div style="font-size:0.78rem;color:var(--muted);">${o.createdAt} · ${o.status}</div></div><strong>₹${o.total}</strong></div>`
+      ).join("") || `<p style="color:var(--muted);">No past orders yet.</p>`;
     }
 
     // Auth
@@ -978,41 +1002,40 @@
       if (!found) {
         const er = document.getElementById("authErr");
         er.textContent = "Invalid email or password (demo: demo@twiggy.in / demo123)";
-        er.style.display = "block";
-        return;
+        er.style.display = "block"; return;
       }
-      USER = found; persist(); syncHeader(); showPage("home");
-      toast(`Welcome back, ${USER.name}!`);
+      USER = found; persist(); syncUser(); goPage("home");
+      toast(`Welcome, ${USER.name}!`);
     }
     function doSignup(e) {
       e.preventDefault();
       const em = document.getElementById("suEmail").value.trim().toLowerCase();
       if (USERS.some(u => u.email.toLowerCase() === em)) {
         const er = document.getElementById("authErr");
-        er.textContent = "Email already exists"; er.style.display = "block"; return;
+        er.textContent = "Email already registered"; er.style.display = "block"; return;
       }
       const nu = {
         name: document.getElementById("suName").value.trim(),
-        email: em,
-        password: document.getElementById("suPass").value,
+        email: em, password: document.getElementById("suPass").value,
         phone: document.getElementById("suPhone").value.trim(),
-        state: document.getElementById("suState").value,
-        city: document.getElementById("suCity").value,
+        state: document.getElementById("suState").value, city: document.getElementById("suCity").value,
         diet: document.getElementById("suDiet").value,
         budget: parseInt(document.getElementById("suBudget").value || "500"),
         allergens: document.getElementById("suAllergens").value.split(",").map(x => x.trim()).filter(Boolean)
       };
-      USERS.push(nu); USER = nu; persist(); syncHeader(); showPage("home");
+      USERS.push(nu); USER = nu; persist(); syncUser(); goPage("home");
       toast(`Account created! Welcome, ${USER.name}!`);
     }
-    function syncHeader() {
-      document.getElementById("nav-login").textContent = "👤 " + (USER.name.split(" ")[0] || "Account");
-      document.getElementById("dietSelect").value = USER.diet || "veg";
-      const al = USER.allergens || [];
-      document.getElementById("allergenPill").textContent = al.length ? "No " + al.join(", ") : "No Allergens";
+    function syncUser() {
+      if (!USER) return;
+      document.getElementById("nav-login").textContent = "1. 👤 " + USER.name.split(" ")[0];
+      document.getElementById("dietSelect").value = USER.diet || "nonveg";
+      fillStates("stateSelect", USER.state || "Tamil Nadu");
+      fillCities(USER.state || "Tamil Nadu", "citySelect", USER.city || "Chennai");
+      document.getElementById("allergenPill").textContent = (USER.allergens && USER.allergens.length) ? "No " + USER.allergens.join(", ") : "No Allergens";
     }
 
-    // Genie AI Drawer
+    // Genie AI
     function toggleGenie() { document.getElementById("genieDrawer").classList.toggle("open"); }
     function quickGenie(t) { document.getElementById("genieInput").value = t; sendGenie(); }
     function appendGenie(html, isUser, trace) {
@@ -1020,8 +1043,7 @@
       const div = document.createElement("div");
       div.className = "msg " + (isUser ? "user" : "bot");
       div.innerHTML = html + (trace ? `<div class="trace">Tools: ${trace}</div>` : "");
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
     }
     function sendGenie() {
       const inp = document.getElementById("genieInput");
@@ -1030,42 +1052,38 @@
       inp.value = "";
       appendGenie(msg, true);
       const low = msg.toLowerCase();
-      if (PENDING_ORDER && /\b(yes|confirm|ok|place)\b/.test(low)) {
+      if (PENDING_ORDER && /\b(yes|confirm|ok|checkout)\b/.test(low)) {
         PENDING_ORDER = false;
-        appendGenie("Great! Opening your **Cart** so you can choose delivery & payment.", false, "preview_order → cart");
-        setTimeout(() => showPage("cart"), 700);
-        return;
-      }
-      if (/make it (two|2)/.test(low) && LAST_DISH) {
-        updateQty(LAST_DISH, 1);
-        appendGenie(`Updated quantity! Cart total is now <strong>₹${getBill().total}</strong>. Reply <strong>yes</strong> to checkout.`, false, "update_cart → preview_order");
-        PENDING_ORDER = true;
+        appendGenie("Opening **Cart & Payment** page now!", false, "preview_order → cartpay");
+        setTimeout(() => goPage("cartpay"), 600);
         return;
       }
       const mp = low.match(/(?:under|below|max)\s*(?:₹|rs\.?)?\s*(\d+)/);
       const maxP = mp ? parseInt(mp[1]) : 9999;
-      for (const h of FAMOUS_HOTELS) {
+      const kw = low.replace(/(?:under|below|max|order|veg|nonveg|non-veg|spicy|me|a|₹|rs\.?|\d+)/g, "").trim();
+      for (const h of HOTELS) {
         for (const d of h.dishes) {
-          if (d.price <= maxP && dietCompatible(d) && !allergenHit(d).length) {
+          if (d.price <= maxP && dishOk(d) && (!kw || d.name.toLowerCase().includes(kw) || h.cuisine.toLowerCase().includes(kw))) {
             addToCart(h.id, d.id);
             PENDING_ORDER = true;
-            appendGenie(`Added <strong>${d.name}</strong> (₹${d.price}) from <strong>${h.name} (${USER.city})</strong> — safe for your <strong>${USER.diet}</strong> diet! Reply <strong>yes</strong> to checkout.`, false, "search_restaurants → get_menu → add_to_cart → preview_order");
+            appendGenie(`Added <strong>${d.name}</strong> (₹${d.price}) from <strong>${h.name}</strong>! Reply <strong>yes</strong> to go to Cart & Payment.`, false, "search_restaurants → get_menu → add_to_cart");
             return;
           }
         }
       }
-      appendGenie(`Couldn't find a safe dish under ₹${maxP} for your ${USER.diet} diet.`, false, "search_restaurants");
+      appendGenie(`No matching dish found under ₹${maxP}. Try adjusting your diet filter!`, false, "search_restaurants");
     }
 
     // Boot
-    fillStates("stateSelect", USER.state || "Karnataka");
-    fillCities(USER.state || "Karnataka", "citySelect", USER.city || "Bengaluru");
-    fillStates("suState", "Karnataka");
-    fillCities("Karnataka", "suCity", "Bengaluru");
-    syncHeader();
+    fillStates("stateSelect", (USER && USER.state) || "Tamil Nadu");
+    fillCities((USER && USER.state) || "Tamil Nadu", "citySelect", (USER && USER.city) || "Chennai");
+    fillStates("suState", "Tamil Nadu");
+    fillCities("Tamil Nadu", "suCity", "Chennai");
+    if (USER) syncUser();
     renderCuisines();
     renderRestaurants();
-    updateCartBadge();
+    updateBadge();
+    goPage("login"); // Always start at Page 1: Create Account / Login
   </script>
 </body>
 </html>
