@@ -776,7 +776,20 @@
       const cityKey = ct || "Madurai";
       const dsMatches = DATASET_RESTAURANTS.filter(r => r.city.toLowerCase() === cityKey.toLowerCase());
       const pool = dsMatches.length ? dsMatches : DATASET_RESTAURANTS;
-      const realList = CITY_REAL_HOTELS[cityKey] || [];
+      const foundKey = Object.keys(CITY_REAL_HOTELS).find(k => k.toLowerCase() === cityKey.toLowerCase());
+      const defaultReal = [
+        ["Hotel Saravana Bhavan", "Pure Veg", "South Indian"],
+        ["Kumar Mess", "Non-Veg & Veg", "South Indian"],
+        ["Anjappar Chettinad", "Veg & Non-Veg", "Non-Veg Specials"],
+        ["Dindigul Thalappakatti", "Veg & Non-Veg", "Biryani"],
+        ["Murugan Idli Shop", "Pure Veg", "South Indian"],
+        ["Hotel Pandian", "Veg & Non-Veg", "North Indian"],
+        ["Meghana Foods", "Veg & Non-Veg", "Biryani"],
+        ["Haldiram's Royal Kitchen", "Pure Veg", "North Indian"],
+        ["Paradise Biryani", "Veg & Non-Veg", "Biryani"],
+        ["A2B Adyar Ananda Bhavan", "Pure Veg", "South Indian"]
+      ];
+      const realList = foundKey ? CITY_REAL_HOTELS[foundKey] : defaultReal;
       const mappedReal = realList.map((entry, idx) => {
         const [hname, htype, hcuisine] = entry;
         const baseRest = pool[idx % pool.length];
