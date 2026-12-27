@@ -331,7 +331,15 @@
               <label class="field-lbl">Password</label>
               <input id="loginPass" type="password" placeholder="Enter password" style="width:100%;" required />
             </div>
-            <button type="submit" class="primary" style="padding:12px;font-size:1rem;">Sign In &amp; Go to Home →</button>
+            <div id="otpSection" style="display:none;padding:12px;border-radius:12px;background:rgba(252,128,25,0.12);border:1px solid var(--accent);">
+              <div id="otpAlertText" style="font-size:0.84rem;margin-bottom:8px;font-weight:700;"></div>
+              <input id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;margin-bottom:8px;text-align:center;font-size:1.1rem;letter-spacing:4px;font-weight:800;" />
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="primary" style="flex:1;padding:10px;" onclick="verifyLoginOtp()">✅ Verify OTP &amp; Enter Website →</button>
+                <button type="button" onclick="resendOtp()">Resend</button>
+              </div>
+            </div>
+            <button type="submit" id="sendOtpBtn" class="primary" style="padding:12px;font-size:1rem;">🔐 Send OTP &amp; Sign In →</button>
             <button type="button" onclick="useDemoLogin()">Quick Fill Demo Account (demo@twiggy.in / demo123)</button>
           </form>
 
@@ -1057,7 +1065,7 @@
         return `
           <div class="card" onclick="openMenu('${h.id}')">
             <div class="card-img-wrap">
-              <img src="${C_IMG[h.cuisine] || C_IMG['All']}" alt="${h.name}" loading="lazy" />
+              <img src="${getHotelImg(h)}" alt="${h.name}" loading="lazy" />
               <span class="type-badge">${h.type}</span>
               <span class="offer-tag">${h.offer}</span>
               <span class="rating-pill">★ ${h.rating}</span>
@@ -1324,6 +1332,64 @@
       document.getElementById("loginPhone").value = "+91 98765 43210";
       document.getElementById("loginPass").value = "demo123";
     }
+    let GENERATED_OTP = null;
+    let PENDING_USER = null;
+    const HOTEL_IMG_MAP = {
+      "Kumar Mess": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=700&q=80",
+      "Konar Mess (Simmakkal)": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=700&q=80",
+      "Hotel Saravana Bhavan": "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=700&q=80",
+      "Hotel Pandian": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=700&q=80",
+      "Amma Mess": "https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=700&q=80",
+      "Murugan Idli Shop": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=700&q=80",
+      "Meghana Foods": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80",
+      "Dindigul Thalappakatti": "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=700&q=80",
+      "Anjappar Chettinad": "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=700&q=80",
+      "Paradise Biryani": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80",
+      "Buhari Hotel": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=700&q=80",
+      "Haldiram's": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=700&q=80",
+      "Karim's Old Delhi": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=700&q=80"
+    };
+    function getHotelImg(h) {
+      return HOTEL_IMG_MAP[h.name] || C_IMG[h.cuisine] || C_IMG["All"];
+    }
+    function notifyBrowser(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      } else if ("Notification" in window && Notification.permission !== "denied") {
+        Notification.requestPermission().then(p => { if (p === "granted") new Notification(title, { body }); });
+      }
+    }
+    function sendOtpAlert(u) {
+      GENERATED_OTP = String(Math.floor(100000 + Math.random() * 900000));
+      PENDING_USER = u;
+      document.getElementById("otpSection").style.display = "block";
+      document.getElementById("otpAlertText").innerHTML =
+        `📩 OTP <strong>${GENERATED_OTP}</strong> sent to <strong>${u.email}</strong> &amp; <strong>${u.phone}</strong>`;
+      document.getElementById("otpInput").value = "";
+      document.getElementById("otpInput").focus();
+      toast(`OTP ${GENERATED_OTP} sent to ${u.email} & ${u.phone}`);
+      notifyBrowser("Twiggy Login OTP", `Your verification OTP is ${GENERATED_OTP} for ${u.email} (${u.phone})`);
+    }
+    function resendOtp() { if (PENDING_USER) sendOtpAlert(PENDING_USER); }
+    function verifyLoginOtp() {
+      const entered = (document.getElementById("otpInput").value || "").trim();
+      if (!GENERATED_OTP || entered !== GENERATED_OTP) {
+        const er = document.getElementById("authErr");
+        er.textContent = "Invalid OTP! Please enter the 6-digit OTP shown above.";
+        er.style.display = "block";
+        return;
+      }
+      document.getElementById("authErr").style.display = "none";
+      document.getElementById("otpSection").style.display = "none";
+      USER = PENDING_USER;
+      DELIVERY.name = USER.name;
+      DELIVERY.phone = USER.phone;
+      GENERATED_OTP = null;
+      PENDING_USER = null;
+      persist(); syncUser(); goPage("home");
+      toast(`Verified! Welcome ${USER.name}`);
+      notifyBrowser("Welcome to Twiggy + Genie!", `Signed in as ${USER.email} · Delivery alerts active on ${USER.phone}`);
+    }
     function doLogin(e) {
       e.preventDefault();
       const em = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -1336,11 +1402,8 @@
         er.style.display = "block"; return;
       }
       if (ph) found.phone = ph;
-      USER = found;
-      DELIVERY.name = found.name;
-      DELIVERY.phone = found.phone;
-      persist(); syncUser(); goPage("home");
-      toast(`Welcome, ${USER.name}! (${USER.email} · ${USER.phone})`);
+      document.getElementById("authErr").style.display = "none";
+      sendOtpAlert(found);
     }
     function doSignup(e) {
       e.preventDefault();
