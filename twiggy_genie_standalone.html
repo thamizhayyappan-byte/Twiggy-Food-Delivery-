@@ -373,6 +373,10 @@
           </div>
           <div id="otpSection" style="display:none;padding:12px;border-radius:12px;background:rgba(124,58,237,0.22);border:1px solid #a78bfa;text-align:center;">
             <div id="otpAlertText" style="font-size:0.84rem;margin-bottom:8px;font-weight:700;"></div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <a id="otpMailLink" href="#" style="flex:1;text-decoration:none;background:#2563eb;color:#fff;padding:7px;border-radius:8px;font-size:0.76rem;font-weight:700;">📧 Email OTP</a>
+              <a id="otpSmsLink" href="#" style="flex:1;text-decoration:none;background:#16a34a;color:#fff;padding:7px;border-radius:8px;font-size:0.76rem;font-weight:700;">💬 SMS OTP</a>
+            </div>
             <input id="otpInput" maxlength="6" placeholder="6-digit OTP" style="width:100%;margin-bottom:8px;text-align:center;font-size:1.15rem;letter-spacing:5px;font-weight:800;" />
             <div style="display:flex;gap:8px;">
               <button type="button" class="primary" style="flex:1;padding:10px;" onclick="verifyLoginOtp()">✅ Verify OTP &amp; Enter →</button>
@@ -1405,7 +1409,10 @@
       PENDING_USER = u;
       document.getElementById("otpSection").style.display = "block";
       document.getElementById("otpAlertText").innerHTML =
-        `📩 OTP <strong>${GENERATED_OTP}</strong> sent to <strong>${u.email}</strong> &amp; <strong>${u.phone}</strong>`;
+        `📩 OTP <strong>${GENERATED_OTP}</strong> generated for <strong>${u.email}</strong> &amp; <strong>${u.phone}</strong>`;
+      const otpMsg = encodeURIComponent(`Your Twiggy + Genie login OTP is ${GENERATED_OTP}. Do not share this code with anyone.`);
+      document.getElementById("otpMailLink").href = `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent("Twiggy Login OTP: " + GENERATED_OTP)}&body=${otpMsg}`;
+      document.getElementById("otpSmsLink").href = `sms:${encodeURIComponent(u.phone)}?body=${otpMsg}`;
       document.getElementById("otpInput").value = "";
       document.getElementById("otpInput").focus();
       toast(`OTP ${GENERATED_OTP} sent to ${u.email} & ${u.phone}`);
