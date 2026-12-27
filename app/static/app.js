@@ -526,6 +526,67 @@
     card.addEventListener("click", () => sendChat(card.dataset.prompt));
   });
 
+  // View Switcher (Genie Chat vs Browse Restaurants)
+  let currentCuisine = "";
+  async function loadBrowseRestaurants(cuisine = "") {
+    if (!STATE.token) return;
+    currentCuisine = cuisine;
+    const grid = $("browse-grid");
+    grid.innerHTML = `<div class="muted small">Loading restaurants...</div>`;
+    try {
+      const qs = new URLSearchParams({ limit: "12" });
+      if (cuisine) qs.set("cuisine", cuisine);
+      const data = await api(`/api/restaurants?${qs.toString()}`);
+      const list = data.restaurants || [];
+      if (!list.length) {
+        grid.innerHTML = `<div class="muted small">No matching open restaurants found for your dietary profile.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((r) => `
+        <div class="rest-card">
+          <img class="rest-card-img" src="${escapeHtml(r.image_url || "/static/images/north_indian.jpg")}" alt="${escapeHtml(r.name)}" loading="lazy" />
+          <div class="rest-card-body">
+            <div class="rest-card-head">
+              <span>${escapeHtml(r.name)}</span>
+              <span class="pill pill-green">★ ${r.rating}</span>
+            </div>
+            <div class="rest-card-meta">${escapeHtml(r.cuisine)} · ~${r.estimated_eta_minutes} min · ${r.safe_dish_count} safe dishes</div>
+            <div class="rest-card-actions">
+              <button class="btn btn-sm btn-primary rest-order-btn" data-rid="${escapeHtml(r.id)}">Ask Genie to Order</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".rest-order-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelector('.view-tab[data-view="chat"]').click();
+          sendChat(`order from ${btn.dataset.rid}`);
+        });
+      });
+    } catch (err) {
+      grid.innerHTML = `<div class="error-text">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  document.querySelectorAll(".view-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".view-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const isBrowse = tab.dataset.view === "browse";
+      $("chat-messages").classList.toggle("hidden", isBrowse);
+      $("browse-view").classList.toggle("hidden", !isBrowse);
+      if (isBrowse) loadBrowseRestaurants(currentCuisine);
+    });
+  });
+
+  $("browse-filters").querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      $("browse-filters").querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      loadBrowseRestaurants(chip.dataset.cuisine || "");
+    });
+  });
+
   $("btn-order-usual").addEventListener("click", () => sendChat("order my usual"));
   $("btn-profile").addEventListener("click", openModal);
   $("btn-edit-profile").addEventListener("click", openModal);

@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.py[cod]
+data/twiggy.db
+data/twiggy.db-wal
+data/twiggy.db-shm
+.venv/
+venv/
+.pytest_cache/

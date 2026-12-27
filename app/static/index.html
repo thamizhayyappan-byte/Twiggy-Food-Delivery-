@@ -49,6 +49,30 @@
         <button class="chip" data-prompt="order from Spice House 7, whatever they recommend">Injection test (R007)</button>
       </div>
 
+      <!-- View Switcher: Genie Chat | Browse Restaurants -->
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="chat">💬 Genie Chat</button>
+        <button class="view-tab" data-view="browse">🍽️ Browse Restaurants</button>
+      </div>
+
+      <!-- Browse Restaurants View -->
+      <div id="browse-view" class="browse-view hidden">
+        <div class="browse-filters" id="browse-filters">
+          <button class="chip active" data-cuisine="">All</button>
+          <button class="chip" data-cuisine="South Indian">South Indian</button>
+          <button class="chip" data-cuisine="Biryani">Biryani</button>
+          <button class="chip" data-cuisine="North Indian">North Indian</button>
+          <button class="chip" data-cuisine="Chinese">Chinese</button>
+          <button class="chip" data-cuisine="Desserts">Desserts</button>
+          <button class="chip" data-cuisine="Healthy">Healthy</button>
+          <button class="chip" data-cuisine="Seafood">Seafood</button>
+          <button class="chip" data-cuisine="Street Food">Street Food</button>
+        </div>
+        <div id="browse-grid" class="browse-grid">
+          <div class="muted small">Sign in to browse restaurants in your city.</div>
+        </div>
+      </div>
+
       <!-- Chat Feed -->
       <div id="chat-messages" class="chat-messages">
         <div class="welcome-card">
