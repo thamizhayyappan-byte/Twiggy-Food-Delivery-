@@ -324,6 +324,10 @@
               <input id="loginEmail" type="email" placeholder="demo@twiggy.in" style="width:100%;" required />
             </div>
             <div>
+              <label class="field-lbl">Mobile Number (+91)</label>
+              <input id="loginPhone" type="tel" placeholder="+91 98765 43210" style="width:100%;" required />
+            </div>
+            <div>
               <label class="field-lbl">Password</label>
               <input id="loginPass" type="password" placeholder="Enter password" style="width:100%;" required />
             </div>
@@ -516,7 +520,9 @@
             <h3>🗺️ Live GPS Delivery Tracking Map</h3>
             <span class="pill" id="mapEtaBadge" style="color:#22c55e;border-color:var(--green);">Live GPS Active</span>
           </div>
-          <div id="deliveryMap" style="height:320px;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--border);"></div>
+          <div id="deliveryMap" style="height:280px;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;"></div>
+          <div style="font-size:0.86rem;font-weight:700;margin-bottom:8px;">📍 Embedded Google Map (GPS Location View)</div>
+          <iframe id="gmapsEmbedFrame" title="Google Maps Live Location" style="width:100%;height:280px;border:1px solid var(--border);border-radius:14px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
         </div>
         <div class="panel" id="liveTrackingPanel"></div>
         <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;">
@@ -1020,6 +1026,9 @@
       const base = USER_GPS || CITY_COORDS[DELIVERY.city] || [13.0827, 80.2707];
       const hotelPos = [base[0] + 0.018, base[1] - 0.015];
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${hotelPos[0].toFixed(5)},${hotelPos[1].toFixed(5)}&destination=${base[0].toFixed(5)},${base[1].toFixed(5)}&travelmode=driving`;
+      const gmapsEmbed = `https://maps.google.com/maps?q=${base[0].toFixed(5)},${base[1].toFixed(5)}&z=14&output=embed`;
+      const ef = document.getElementById("gmapsEmbedFrame");
+      if (ef) ef.src = gmapsEmbed;
       const itemLines = order.items ? order.items.map(i => `- ${i.qty}x ${i.name}: Rs.${i.price * i.qty}`).join("\n") : "";
       const emailSubject = encodeURIComponent(`Twiggy Order Confirmed: ${oid}`);
       const emailBody = encodeURIComponent(
@@ -1099,11 +1108,13 @@
     }
     function useDemoLogin() {
       document.getElementById("loginEmail").value = "demo@twiggy.in";
+      document.getElementById("loginPhone").value = "+91 98765 43210";
       document.getElementById("loginPass").value = "demo123";
     }
     function doLogin(e) {
       e.preventDefault();
       const em = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const ph = document.getElementById("loginPhone").value.trim();
       const pw = document.getElementById("loginPass").value;
       const found = USERS.find(u => u.email.toLowerCase() === em && u.password === pw);
       if (!found) {
@@ -1111,8 +1122,12 @@
         er.textContent = "Invalid email or password (demo: demo@twiggy.in / demo123)";
         er.style.display = "block"; return;
       }
-      USER = found; persist(); syncUser(); goPage("home");
-      toast(`Welcome, ${USER.name}!`);
+      if (ph) found.phone = ph;
+      USER = found;
+      DELIVERY.name = found.name;
+      DELIVERY.phone = found.phone;
+      persist(); syncUser(); goPage("home");
+      toast(`Welcome, ${USER.name}! (${USER.email} · ${USER.phone})`);
     }
     function doSignup(e) {
       e.preventDefault();
