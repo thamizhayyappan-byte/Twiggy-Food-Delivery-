@@ -492,6 +492,10 @@
           <h1 style="color:var(--green);margin-bottom:6px;">Thank You for Ordering with Twiggy!</h1>
           <p id="tySubtitle" style="color:var(--text);font-size:1rem;"></p>
           <div id="alertConfirmBox" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:inline-block;text-align:left;font-size:0.86rem;line-height:1.6;"></div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+            <a id="gmapsTrackBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:0.88rem;">🗺️ Track Live on Google Maps</a>
+            <a id="sendEmailBtn" href="#" style="text-decoration:none;background:linear-gradient(135deg,#fc8019,#ff5200);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:0.88rem;">📧 Send Email to Login ID</a>
+          </div>
         </div>
         <div class="panel" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -989,7 +993,7 @@
       const b = getBill();
       const oid = "ORD_" + Math.random().toString(36).slice(2, 9).toUpperCase();
       const order = {
-        id: oid, hotel: CART[0].hotelName, total: b.total, payMethod: PAY_METHOD,
+        id: oid, hotel: CART[0].hotelName, items: [...CART], total: b.total, payMethod: PAY_METHOD,
         address: `${DELIVERY.address}, ${DELIVERY.city}, ${DELIVERY.state} - ${DELIVERY.pin}`,
         eta: CART[0].eta, status: "PLACED", createdAt: new Date().toLocaleTimeString()
       };
@@ -999,13 +1003,33 @@
       persist(); updateBadge();
       const mail = (USER && USER.email) ? USER.email : "demo@twiggy.in";
       const phone = DELIVERY.phone || (USER && USER.phone) || "+91 98765 43210";
+      const base = USER_GPS || CITY_COORDS[DELIVERY.city] || [13.0827, 80.2707];
+      const hotelPos = [base[0] + 0.018, base[1] - 0.015];
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${hotelPos[0].toFixed(5)},${hotelPos[1].toFixed(5)}&destination=${base[0].toFixed(5)},${base[1].toFixed(5)}&travelmode=driving`;
+      const itemLines = order.items ? order.items.map(i => `- ${i.qty}x ${i.name}: Rs.${i.price * i.qty}`).join("\n") : "";
+      const emailSubject = encodeURIComponent(`Twiggy Order Confirmed: ${oid}`);
+      const emailBody = encodeURIComponent(
+        `Hi ${DELIVERY.name || "Customer"},\n\n` +
+        `Your Twiggy order is CONFIRMED!\n` +
+        `Order ID: ${oid}\n` +
+        `Hotel: ${order.hotel}\n` +
+        `Payment: ${order.payMethod}\n` +
+        `ETA: ~${order.eta} mins\n\n` +
+        `Items:\n${itemLines}\n` +
+        `Item Total: Rs.${b.subtotal}\nDelivery Fee: Rs.${b.delivery}\nGST (5%): Rs.${b.gst}\nDiscount: -Rs.${b.discount}\nGrand Total: Rs.${b.total}\n\n` +
+        `Delivery Address: ${order.address}\nMobile: ${phone}\n\n` +
+        `Track Live on Google Maps:\n${gmapsUrl}\n\nThank you for ordering with Twiggy + Genie!`
+      );
+      document.getElementById("gmapsTrackBtn").href = gmapsUrl;
+      document.getElementById("sendEmailBtn").href = `mailto:${encodeURIComponent(mail)}?subject=${emailSubject}&body=${emailBody}`;
       document.getElementById("deliveryFormWrap").style.display = "none";
       document.getElementById("thankYouWrap").style.display = "block";
       document.getElementById("tySubtitle").textContent = `Order ${oid} confirmed! Paying ₹${order.total} via ${order.payMethod}. Arriving in ~${order.eta} mins.`;
       document.getElementById("alertConfirmBox").innerHTML =
-        `📧 <strong>Email Alert Sent:</strong> ${mail} (Order #${oid} receipt &amp; tracking link)<br/>` +
-        `📱 <strong>SMS / Mobile Alert Sent:</strong> ${phone} (Live rider updates enabled)`;
-      toast(`Alerts sent to ${mail} & ${phone}!`);
+        `📧 <strong>Email Ready For:</strong> ${mail} (click <em>Send Email to Login ID</em> below)<br/>` +
+        `📱 <strong>SMS / Mobile Alert Number:</strong> ${phone} (Live rider updates enabled)<br/>` +
+        `💰 <strong>Exact Bill:</strong> Items ₹${b.subtotal} + Delivery ₹${b.delivery} + GST ₹${b.gst} − Discount ₹${b.discount} = <strong>₹${b.total}</strong>`;
+      toast(`Order ${oid} confirmed! Google Maps & Email links ready.`);
       renderLiveTracking();
       setTimeout(() => initLiveDeliveryMap(DELIVERY.city, 0.05), 150);
       const steps = ["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
