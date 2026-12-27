@@ -298,6 +298,20 @@
           <p style="font-size:0.98rem;">India's AI-powered food delivery app. Order Veg, Non-Veg &amp; Jain food across all 28 States &amp; 8 Union Territories.</p>
         </div>
         <div class="auth-form-side">
+          <div id="loggedInPanel" style="display:none;margin-bottom:18px;padding:16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:800;font-size:1.05rem;" id="curAcctName">Signed In</div>
+                <div style="font-size:0.82rem;color:var(--muted);" id="curAcctMeta"></div>
+              </div>
+              <span class="pill" style="color:#22c55e;border-color:var(--green);">● Active</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="primary" onclick="goPage('home')" style="flex:1;">Continue to Home →</button>
+              <button type="button" onclick="doLogout()" style="flex:1;">🚪 Log Out</button>
+              <button type="button" onclick="doDeleteAccount()" style="flex:1;background:rgba(239,68,68,0.16);color:#ef4444;border-color:#ef4444;">🗑️ Delete Account</button>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;margin-bottom:16px;">
             <button id="tabLogin" class="primary" style="flex:1;" onclick="switchAuthTab('login')">Sign In</button>
             <button id="tabSignup" style="flex:1;" onclick="switchAuthTab('signup')">Create Account</button>
@@ -1119,8 +1133,44 @@
       USERS.push(nu); USER = nu; persist(); syncUser(); goPage("home");
       toast(`Account created! Welcome, ${USER.name}!`);
     }
-    function syncUser() {
+    function doLogout() {
+      USER = null;
+      CART = [];
+      ACTIVE_ORDER = null;
+      persist();
+      updateBadge();
+      document.getElementById("nav-login").textContent = "1. Login";
+      document.getElementById("loggedInPanel").style.display = "none";
+      toast("Logged out successfully.");
+      goPage("login");
+    }
+    function doDeleteAccount() {
       if (!USER) return;
+      if (!confirm(`Permanently delete account ${USER.email}? This cannot be undone.`)) return;
+      USERS = USERS.filter(u => u.email.toLowerCase() !== USER.email.toLowerCase());
+      USER = null;
+      CART = [];
+      ACTIVE_ORDER = null;
+      persist();
+      updateBadge();
+      document.getElementById("nav-login").textContent = "1. Login";
+      document.getElementById("loggedInPanel").style.display = "none";
+      switchAuthTab("signup");
+      toast("Account deleted.");
+      goPage("login");
+    }
+    function syncUser() {
+      const lp = document.getElementById("loggedInPanel");
+      if (!USER) {
+        if (lp) lp.style.display = "none";
+        document.getElementById("nav-login").textContent = "1. Login";
+        return;
+      }
+      if (lp) {
+        lp.style.display = "block";
+        document.getElementById("curAcctName").textContent = `👤 ${USER.name}`;
+        document.getElementById("curAcctMeta").textContent = `${USER.email} · ${USER.city || ""}, ${USER.state || ""} · Diet: ${USER.diet}`;
+      }
       document.getElementById("nav-login").textContent = "1. 👤 " + USER.name.split(" ")[0];
       document.getElementById("dietSelect").value = USER.diet || "nonveg";
       fillStates("stateSelect", USER.state || "Tamil Nadu");
