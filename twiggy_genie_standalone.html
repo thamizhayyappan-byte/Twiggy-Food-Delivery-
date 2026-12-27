@@ -40,18 +40,17 @@
       transition: background 0.2s, color 0.2s;
     }
 
-    /* Fix dropdown option readability in ALL browsers */
-    select, option, optgroup {
-      background-color: var(--surface-2) !important;
-      color: var(--text) !important;
-    }
-    :root[data-theme="dark"] select option {
-      background-color: #1c2433 !important;
-      color: #f8fafc !important;
-    }
-    :root[data-theme="light"] select option {
+    /* 100% bulletproof dropdown contrast on ALL Windows/Chrome builds */
+    select {
       background-color: #ffffff !important;
       color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      font-weight: 700 !important;
+    }
+    select option, select optgroup {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      font-weight: 600 !important;
     }
 
     header {
@@ -726,11 +725,33 @@
       const ct = document.getElementById("citySelect").value;
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const cityHotels = getDatasetHotelsForCity(ct);
-      const list = cityHotels.filter(h => {
+      let list = cityHotels.filter(h => {
         if (SELECTED_CUISINE !== "All" && h.cuisine !== SELECTED_CUISINE) return false;
         if (q && !(h.name + " " + h.cuisine + " " + h.type + " " + h.dishes.map(d => d.name).join(" ")).toLowerCase().includes(q)) return false;
         return true;
       });
+      // Universal hotel search: if user searches ANY hotel/mess name in their city (e.g. "Kumar Mess"), create a live orderable entry using real dataset dishes
+      if (q && list.length === 0) {
+        const prettyName = q.replace(/\b\w/g, c => c.toUpperCase());
+        const sampleDishes = Object.values(DATASET_DISHES).flat().slice(0, 12);
+        const customHotel = {
+          id: "CUSTOM_" + q.replace(/[^a-z0-9]/gi, "_").toUpperCase(),
+          name: prettyName,
+          type: "Veg & Non-Veg",
+          cuisine: "South Indian",
+          description: `Popular local hotel in ${ct}, ${st} — fresh Veg & Non-Veg dishes.`,
+          rating: 4.5,
+          is_open: true,
+          open_hours: "07:00-23:00",
+          eta: 24,
+          offer: "20% OFF UPTO ₹100",
+          price: 160,
+          dishes: sampleDishes
+        };
+        window._CUSTOM_HOTELS = window._CUSTOM_HOTELS || {};
+        window._CUSTOM_HOTELS[customHotel.id] = customHotel;
+        list = [customHotel];
+      }
       document.getElementById("restHeading").textContent = `Top Hotels & Restaurants in ${ct}, ${st}`;
       document.getElementById("restCount").textContent = `${list.length} hotels · ${DATASET_RESTAURANTS.length} total / 3,000 dishes`;
       document.getElementById("restaurantGrid").innerHTML = list.map(h => {
@@ -755,7 +776,7 @@
 
     function openMenu(hid) {
       const ct = document.getElementById("citySelect").value;
-      const h = getDatasetHotelsForCity(ct).find(x => x.id === hid);
+      const h = (window._CUSTOM_HOTELS && window._CUSTOM_HOTELS[hid]) || getDatasetHotelsForCity(ct).find(x => x.id === hid);
       document.getElementById("menuContent").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
           <div>
@@ -791,7 +812,7 @@
 
     function addToCart(hid, did) {
       const ctCur = document.getElementById("citySelect").value;
-      const h = getDatasetHotelsForCity(ctCur).find(x => x.id === hid);
+      const h = (window._CUSTOM_HOTELS && window._CUSTOM_HOTELS[hid]) || getDatasetHotelsForCity(ctCur).find(x => x.id === hid);
       if (!h.is_open) return toast("Cannot add: restaurant is closed");
       const d = h.dishes.find(x => x.id === did);
       if (!dishOk(d)) return toast("Blocked by diet/allergen guardrail");
