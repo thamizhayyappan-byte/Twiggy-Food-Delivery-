@@ -24,8 +24,5 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run API, MCP & Guardrail Tests
-        run: python tests/test_api_and_mcp.py
-
-      - name: Run 40-Intent End-to-End Evals
-        run: python eval/run_evals.py --limit 40
+      - name: Run End-to-End Evals & MCP Check
+        run: python evals/run_evals.py
