@@ -182,7 +182,50 @@
     .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
     @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
 
-    /* Page 1: Auth */
+    /* Clean glassmorphic Login/Create screen (reference style) */
+    body.auth-only header,
+    body.auth-only .flow-bar,
+    body.auth-only .genie-fab,
+    body.auth-only .genie-drawer { display: none !important; }
+    body.auth-only {
+      background: radial-gradient(circle at 20% 20%, #3b2676 0%, #1d1438 45%, #110c24 100%);
+    }
+    .simple-auth-card {
+      max-width: 460px; margin: 7vh auto 40px; padding: 34px 30px;
+      border-radius: 24px;
+      background: rgba(38, 28, 72, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      color: #f8fafc;
+      text-align: center;
+    }
+    .simple-auth-card h1 { font-size: 1.75rem; font-weight: 800; margin: 10px 0 6px; color: #fff; }
+    .simple-auth-card p.sub { font-size: 0.9rem; color: #c4b5fd; margin-bottom: 20px; }
+    .simple-auth-tabs {
+      display: flex; gap: 6px; background: rgba(15,10,32,0.55);
+      padding: 5px; border-radius: 12px; margin-bottom: 18px;
+    }
+    .simple-auth-tabs button {
+      flex: 1; border: none; background: transparent; color: #cbd5e1;
+      padding: 10px; border-radius: 9px; font-weight: 700;
+    }
+    .simple-auth-tabs button.active {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      color: #fff;
+    }
+    .simple-auth-card input, .simple-auth-card select {
+      background: rgba(15,10,32,0.65) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255,255,255,0.16) !important;
+    }
+    .simple-auth-card select option {
+      background: #ffffff !important; color: #0f172a !important;
+    }
+    .simple-auth-card label.field-lbl { text-align: left; color: #ddd6fe; }
+    .simple-auth-card button.primary {
+      background: linear-gradient(135deg, #7c3aed, #fc8019);
+    }
     .auth-wrap {
       max-width: 940px; margin: 24px auto; display: grid; grid-template-columns: 1fr 1.15fr;
       background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
@@ -289,82 +332,75 @@
       <div class="flow-step" id="step-delivery" onclick="goPage('delivery')">4. Delivery &amp; Thank You</div>
     </div>
 
-    <!-- ==================== PAGE 1: CREATE ACCOUNT / LOGIN ==================== -->
+    <!-- ==================== PAGE 1: CLEAN LOGIN / CREATE ACCOUNT ONLY ==================== -->
     <section class="page active" id="page-login">
-      <div class="auth-wrap">
-        <div class="auth-banner">
-          <div class="logo" style="width:50px;height:50px;font-size:1.55rem;">🍲</div>
-          <h1 style="font-size:2rem;font-weight:900;">Twiggy + Genie</h1>
-          <p style="font-size:0.98rem;">India's AI-powered food delivery app. Order Veg, Non-Veg &amp; Jain food across all 28 States &amp; 8 Union Territories.</p>
+      <div class="simple-auth-card">
+        <div class="logo" style="width:54px;height:54px;font-size:1.7rem;margin:0 auto;">🍲</div>
+        <h1>Twiggy + Genie</h1>
+        <p class="sub">Fresh Veg &amp; Non-Veg food delivered across India — sign in or create a new account to continue.</p>
+
+        <div id="loggedInPanel" style="display:none;margin-bottom:16px;padding:14px;border-radius:14px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);text-align:left;">
+          <div style="font-weight:800;font-size:0.98rem;" id="curAcctName"></div>
+          <div style="font-size:0.8rem;color:#c4b5fd;margin-top:2px;" id="curAcctMeta"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="primary" onclick="goPage('home')" style="flex:1;">Continue →</button>
+            <button type="button" onclick="doLogout()" style="flex:1;">Logout</button>
+            <button type="button" onclick="doDeleteAccount()" style="flex:1;background:rgba(239,68,68,0.2);color:#fca5a5;border-color:#ef4444;">Delete</button>
+          </div>
         </div>
-        <div class="auth-form-side">
-          <div id="loggedInPanel" style="display:none;margin-bottom:18px;padding:16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div>
-                <div style="font-weight:800;font-size:1.05rem;" id="curAcctName">Signed In</div>
-                <div style="font-size:0.82rem;color:var(--muted);" id="curAcctMeta"></div>
-              </div>
-              <span class="pill" style="color:#22c55e;border-color:var(--green);">● Active</span>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-              <button type="button" class="primary" onclick="goPage('home')" style="flex:1;">Continue to Home →</button>
-              <button type="button" onclick="doLogout()" style="flex:1;">🚪 Log Out</button>
-              <button type="button" onclick="doDeleteAccount()" style="flex:1;background:rgba(239,68,68,0.16);color:#ef4444;border-color:#ef4444;">🗑️ Delete Account</button>
+
+        <div class="simple-auth-tabs">
+          <button type="button" id="tabLogin" class="active" onclick="switchAuthTab('login')">Sign In</button>
+          <button type="button" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
+        </div>
+
+        <div id="authErr" style="color:#fca5a5;font-size:0.84rem;margin-bottom:10px;display:none;font-weight:700;"></div>
+
+        <form id="loginForm" onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:11px;text-align:left;">
+          <div>
+            <label class="field-lbl">Email Address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" style="width:100%;" required />
+          </div>
+          <div>
+            <label class="field-lbl">Mobile Number (+91)</label>
+            <input id="loginPhone" type="tel" placeholder="+91 98765 43210" style="width:100%;" required />
+          </div>
+          <div>
+            <label class="field-lbl">Password</label>
+            <input id="loginPass" type="password" placeholder="Enter password" style="width:100%;" required />
+          </div>
+          <div id="otpSection" style="display:none;padding:12px;border-radius:12px;background:rgba(124,58,237,0.22);border:1px solid #a78bfa;text-align:center;">
+            <div id="otpAlertText" style="font-size:0.84rem;margin-bottom:8px;font-weight:700;"></div>
+            <input id="otpInput" maxlength="6" placeholder="6-digit OTP" style="width:100%;margin-bottom:8px;text-align:center;font-size:1.15rem;letter-spacing:5px;font-weight:800;" />
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="primary" style="flex:1;padding:10px;" onclick="verifyLoginOtp()">✅ Verify OTP &amp; Enter →</button>
+              <button type="button" onclick="resendOtp()">Resend</button>
             </div>
           </div>
-          <div style="display:flex;gap:8px;margin-bottom:16px;">
-            <button id="tabLogin" class="primary" style="flex:1;" onclick="switchAuthTab('login')">Sign In</button>
-            <button id="tabSignup" style="flex:1;" onclick="switchAuthTab('signup')">Create Account</button>
+          <button type="submit" id="sendOtpBtn" class="primary" style="padding:12px;font-size:1rem;margin-top:4px;">Send OTP &amp; Sign In →</button>
+        </form>
+
+        <form id="signupForm" onsubmit="doSignup(event)" style="display:none;flex-direction:column;gap:10px;text-align:left;">
+          <input id="suName" placeholder="Full Name" required />
+          <input id="suEmail" type="email" placeholder="Email Address" required />
+          <input id="suPass" type="password" placeholder="Create Password" required />
+          <input id="suPhone" placeholder="Mobile Number (+91)" required />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="suState" onchange="fillCities(this.value, 'suCity')"></select>
+            <select id="suCity"></select>
           </div>
-          <div id="authErr" style="color:var(--red);font-size:0.85rem;margin-bottom:10px;display:none;font-weight:600;"></div>
-
-          <form id="loginForm" onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div>
-              <label class="field-lbl">Email Address</label>
-              <input id="loginEmail" type="email" placeholder="demo@twiggy.in" style="width:100%;" required />
-            </div>
-            <div>
-              <label class="field-lbl">Mobile Number (+91)</label>
-              <input id="loginPhone" type="tel" placeholder="+91 98765 43210" style="width:100%;" required />
-            </div>
-            <div>
-              <label class="field-lbl">Password</label>
-              <input id="loginPass" type="password" placeholder="Enter password" style="width:100%;" required />
-            </div>
-            <div id="otpSection" style="display:none;padding:12px;border-radius:12px;background:rgba(252,128,25,0.12);border:1px solid var(--accent);">
-              <div id="otpAlertText" style="font-size:0.84rem;margin-bottom:8px;font-weight:700;"></div>
-              <input id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;margin-bottom:8px;text-align:center;font-size:1.1rem;letter-spacing:4px;font-weight:800;" />
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="primary" style="flex:1;padding:10px;" onclick="verifyLoginOtp()">✅ Verify OTP &amp; Enter Website →</button>
-                <button type="button" onclick="resendOtp()">Resend</button>
-              </div>
-            </div>
-            <button type="submit" id="sendOtpBtn" class="primary" style="padding:12px;font-size:1rem;">🔐 Send OTP &amp; Sign In →</button>
-            <button type="button" onclick="useDemoLogin()">Quick Fill Demo Account (demo@twiggy.in / demo123)</button>
-          </form>
-
-          <form id="signupForm" onsubmit="doSignup(event)" style="display:none;flex-direction:column;gap:10px;">
-            <input id="suName" placeholder="Full Name" required />
-            <input id="suEmail" type="email" placeholder="Email Address" required />
-            <input id="suPass" type="password" placeholder="Create Password" required />
-            <input id="suPhone" placeholder="Mobile Number (+91)" required />
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <select id="suState" onchange="fillCities(this.value, 'suCity')"></select>
-              <select id="suCity"></select>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <select id="suDiet">
-                <option value="nonveg">All (Veg &amp; Non-Veg)</option>
-                <option value="veg">Pure Veg Only</option>
-                <option value="jain">Jain Friendly</option>
-                <option value="eggetarian">Eggetarian</option>
-              </select>
-              <input id="suBudget" type="number" placeholder="Budget ₹" value="500" />
-            </div>
-            <input id="suAllergens" placeholder="Allergens (optional, e.g. peanut)" />
-            <button type="submit" class="primary" style="padding:12px;font-size:1rem;">Create Account &amp; Start Ordering →</button>
-          </form>
-        </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="suDiet">
+              <option value="nonveg">All (Veg &amp; Non-Veg)</option>
+              <option value="veg">Pure Veg Only</option>
+              <option value="jain">Jain Friendly</option>
+              <option value="eggetarian">Eggetarian</option>
+            </select>
+            <input id="suBudget" type="number" placeholder="Budget ₹" value="500" />
+          </div>
+          <input id="suAllergens" placeholder="Allergens (optional, e.g. peanut)" />
+          <button type="submit" class="primary" style="padding:12px;font-size:1rem;margin-top:4px;">Create Account →</button>
+        </form>
       </div>
     </section>
 
@@ -874,14 +910,16 @@
       });
     }
 
-    // App State
-    let USERS = JSON.parse(localStorage.getItem("twg_users_v3") || "null") || [
-      { name:"Aarav Sharma", email:"demo@twiggy.in", password:"demo123", phone:"+91 98765 43210", state:"Tamil Nadu", city:"Chennai", diet:"nonveg", allergens:[], budget:500 }
-    ];
-    let USER = JSON.parse(localStorage.getItem("twg_cur_v3") || "null") || null;
-    let CART = JSON.parse(localStorage.getItem("twg_cart_v3") || "[]");
-    let ORDERS = JSON.parse(localStorage.getItem("twg_orders_v3") || "[]");
-    let DELIVERY = JSON.parse(localStorage.getItem("twg_del_v3") || "null") || { name:"", phone:"", state:"Tamil Nadu", city:"Chennai", address:"", pin:"", landmark:"", tag:"Home" };
+    // App State (Fresh — all old accounts cleared)
+    localStorage.removeItem("twg_users_v2");
+    localStorage.removeItem("twg_cur_user_v2");
+    localStorage.removeItem("twg_users_v3");
+    localStorage.removeItem("twg_cur_v3");
+    let USERS = JSON.parse(localStorage.getItem("twg_users_v4") || "[]");
+    let USER = JSON.parse(localStorage.getItem("twg_cur_v4") || "null");
+    let CART = JSON.parse(localStorage.getItem("twg_cart_v4") || "[]");
+    let ORDERS = JSON.parse(localStorage.getItem("twg_orders_v4") || "[]");
+    let DELIVERY = JSON.parse(localStorage.getItem("twg_del_v4") || "null") || { name:"", phone:"", state:"Tamil Nadu", city:"Madurai", address:"", pin:"", landmark:"", tag:"Home" };
     let SELECTED_CUISINE = "All";
     let COUPON_DISCOUNT = 0;
     let PAY_METHOD = "UPI";
@@ -937,11 +975,11 @@
     }
 
     function persist() {
-      localStorage.setItem("twg_users_v3", JSON.stringify(USERS));
-      localStorage.setItem("twg_cur_v3", JSON.stringify(USER));
-      localStorage.setItem("twg_cart_v3", JSON.stringify(CART));
-      localStorage.setItem("twg_orders_v3", JSON.stringify(ORDERS));
-      localStorage.setItem("twg_del_v3", JSON.stringify(DELIVERY));
+      localStorage.setItem("twg_users_v4", JSON.stringify(USERS));
+      localStorage.setItem("twg_cur_v4", JSON.stringify(USER));
+      localStorage.setItem("twg_cart_v4", JSON.stringify(CART));
+      localStorage.setItem("twg_orders_v4", JSON.stringify(ORDERS));
+      localStorage.setItem("twg_del_v4", JSON.stringify(DELIVERY));
     }
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -987,6 +1025,7 @@
 
     const FLOW_ORDER = ["login", "home", "cartpay", "delivery"];
     function goPage(name) {
+      document.body.classList.toggle("auth-only", name === "login");
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById("page-" + name).classList.add("active");
       document.querySelectorAll("button.nav-btn").forEach(b => b.classList.remove("active"));
@@ -1323,8 +1362,8 @@
       const isL = tab === "login";
       document.getElementById("loginForm").style.display = isL ? "flex" : "none";
       document.getElementById("signupForm").style.display = isL ? "none" : "flex";
-      document.getElementById("tabLogin").className = isL ? "primary" : "";
-      document.getElementById("tabSignup").className = isL ? "" : "primary";
+      document.getElementById("tabLogin").className = isL ? "active" : "";
+      document.getElementById("tabSignup").className = isL ? "" : "active";
       document.getElementById("authErr").style.display = "none";
     }
     function useDemoLogin() {
