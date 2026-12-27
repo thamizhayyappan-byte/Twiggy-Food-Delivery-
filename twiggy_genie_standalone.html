@@ -188,15 +188,17 @@
     body.auth-only .genie-fab,
     body.auth-only .genie-drawer { display: none !important; }
     body.auth-only {
-      background: radial-gradient(circle at 20% 20%, #3b2676 0%, #1d1438 45%, #110c24 100%);
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(124, 45, 18, 0.62) 50%, rgba(15, 23, 42, 0.85) 100%),
+        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=85') center/cover no-repeat fixed;
     }
     .simple-auth-card {
       max-width: 460px; margin: 7vh auto 40px; padding: 34px 30px;
       border-radius: 24px;
-      background: rgba(38, 28, 72, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
       color: #f8fafc;
       text-align: center;
     }
